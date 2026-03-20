@@ -1,0 +1,12 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "wsl.exe",
+            "args": [
+                "/home/kelip/.config/herd-lite/bin/php",
+                "/home/kelip/Projects/bar_polska_vr_com/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
