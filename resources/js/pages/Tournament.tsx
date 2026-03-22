@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { home, dashboard, login, register } from '@/routes';
 
 const navigation = [
-    { name: 'Home', href: '#' },
+    { name: 'Główna', href: '#' },
     { name: 'Turnieje', href: '#' },
-    { name: 'Zlot', href: '#' },
+    { name: 'Spotkania', href: '#' },
     { name: 'Gry', href: '#' },
     { name: 'Poradniki', href: '#' },
 ];
@@ -163,7 +163,7 @@ export default function Tournament({ canRegister, logoMain }: TournamentProps) {
                                     href={dashboard()}
                                     className="text-sm/6 font-semibold text-white"
                                 >
-                                    Dashboard
+                                    Twój Panel
                                 </Link>
                             ) : (
                                 <>
@@ -172,14 +172,14 @@ export default function Tournament({ canRegister, logoMain }: TournamentProps) {
                                             href={register()}
                                             className="text-sm/6 font-semibold text-white"
                                         >
-                                            Register
+                                            Rejestracja
                                         </Link>
                                     )}
                                     <Link
                                         href={login()}
                                         className="text-sm/6 font-semibold text-white"
                                     >
-                                        Log in{' '}
+                                        Zaloguj się{' '}
                                         <span aria-hidden="true">&rarr;</span>
                                     </Link>
                                 </>
@@ -236,7 +236,7 @@ export default function Tournament({ canRegister, logoMain }: TournamentProps) {
                                                 href={dashboard()}
                                                 className="-mx-3 block rounded-lg px-3 py-2.5 text-base/7 font-semibold text-white hover:bg-white/5"
                                             >
-                                                Dashboard
+                                                Twój Panel
                                             </Link>
                                         ) : (
                                             <>
@@ -245,14 +245,14 @@ export default function Tournament({ canRegister, logoMain }: TournamentProps) {
                                                         href={register()}
                                                         className="-mx-3 block rounded-lg px-3 py-2.5 text-base/7 font-semibold text-white hover:bg-white/5"
                                                     >
-                                                        Register
+                                                        Rejestracja
                                                     </Link>
                                                 )}
                                                 <Link
                                                     href={login()}
                                                     className="-mx-3 block rounded-lg px-3 py-2.5 text-base/7 font-semibold text-white hover:bg-white/5"
                                                 >
-                                                    Log in
+                                                    Zaloguj się
                                                 </Link>
                                             </>
                                         )}

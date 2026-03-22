@@ -35,9 +35,14 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+
+        $fullPath = storage_path("app/public/logo/logo_v1.png");
+        $logoURL = file_exists($fullPath) ? asset("storage/logo/logo_v3.png") : 'http://placekitten.com/250/250';
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'logoMain' => $logoURL,
             'auth' => [
                 'user' => $request->user(),
             ],

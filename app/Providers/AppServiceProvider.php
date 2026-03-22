@@ -3,10 +3,16 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use App\Http\Responses\FailedPasswordConfirmationResponse;
+use Laravel\Fortify\Contracts\FailedPasswordConfirmationResponse as FailedPasswordConfirmationResponseContract;
+use App\Http\Responses\FailedTwoFactorLoginResponse;
+use Laravel\Fortify\Contracts\FailedTwoFactorLoginResponse as FailedTwoFactorLoginResponseContract;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,7 +21,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(
+            FailedPasswordConfirmationResponseContract::class,
+            FailedPasswordConfirmationResponse::class
+        );
+
+        $this->app->singleton(
+            FailedTwoFactorLoginResponseContract::class,
+            FailedTwoFactorLoginResponse::class
+        );
     }
 
     /**
@@ -24,6 +38,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        VerifyEmail::toMailUsing(function (object $notifiable, string $url) {
+            return (new MailMessage)
+                ->subject('Zweryfikuj adres email')
+                ->line('Kliknij przycisk poniżej, aby zweryfikować swój adres email.')
+                ->action('Zweryfikuj adres email', $url);
+        });
     }
 
     /**
