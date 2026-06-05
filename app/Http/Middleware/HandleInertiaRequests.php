@@ -37,7 +37,7 @@ class HandleInertiaRequests extends Middleware
     {
 
         $fullPath = storage_path("app/public/logo/logo_v1.png");
-        $logoURL = file_exists($fullPath) ? asset("storage/logo/logo_v3.png") : 'http://placekitten.com/250/250';
+        $logoURL = file_exists($fullPath) ? asset("storage/logo/logo_v1.png") : 'http://placekitten.com/250/250';
 
         return [
             ...parent::share($request),
