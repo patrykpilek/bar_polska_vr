@@ -18,14 +18,17 @@ import {
 import { useFlash } from '@/hooks/use-flash';
 import AdminLayout from '@/layouts/admin-layout';
 import { SectionCards } from '@/pages/Admin/Users/section-cards';
+import { dashboard as dashboardIndex } from '@/routes/admin';
 import { index as usersIndex } from '@/routes/admin/users';
 import type { BreadcrumbItem, PaginatedData, User } from '@/types';
 import { getColumns } from './columns';
 import { DataTable } from './data-table';
-import { DataTableToolbar } from './data-table-toolbar';
 import { UserFormDialog } from './user-form-dialog';
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Users', href: usersIndex() }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: dashboardIndex() },
+    { title: 'Users', href: usersIndex() },
+];
 
 interface Props {
     users: PaginatedData<User>;
@@ -33,7 +36,7 @@ interface Props {
         search: string;
         sort: string;
         direction: string;
-        trashed: boolean; // <-- dodaj
+        trashed: boolean;
     };
 }
 
@@ -109,11 +112,6 @@ export default function Index({ users, filters }: Props) {
                 <div className="@container/main flex flex-1 flex-col gap-2">
                     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
                         <SectionCards />
-
-                        <DataTableToolbar
-                            search={filters.search}
-                            trashed={filters.trashed}
-                        />
 
                         <DataTable
                             columns={columns}

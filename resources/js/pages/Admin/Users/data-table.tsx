@@ -1,18 +1,19 @@
 import { router } from '@inertiajs/react';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { ColumnDef, VisibilityState } from '@tanstack/react-table';
 import {
     flexRender,
     getCoreRowModel,
     getFilteredRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { RotateCcw, Trash2, X } from 'lucide-react';
+import { RotateCcw, Settings2, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import {
     bulkDestroy,
     bulkForceDestroy,
     bulkRestore,
+    index,
 } from '@/actions/App/Http/Controllers/Admin/AdminUserController';
 import {
     AlertDialog,
@@ -26,6 +27,15 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import {
+    DropdownMenu,
+    DropdownMenuCheckboxItem,
+    DropdownMenuContent,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import {
     Table,
     TableBody,
     TableCell,
@@ -33,6 +43,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataTablePagination } from './data-table-pagination';
 
 interface Props<TData, TValue> {
@@ -47,7 +58,7 @@ interface Props<TData, TValue> {
     search?: string;
     sort?: string;
     direction?: string;
-    trashed: boolean; // <-- dodane
+    trashed: boolean;
     rowSelection: Record<string, boolean>;
     onRowSelectionChange: (selection: Record<string, boolean>) => void;
 }
@@ -57,13 +68,17 @@ export function DataTable<TData extends { id: number }, TValue>({
     data,
     pagination,
     search,
-    trashed, // <-- dodane
+    trashed,
     rowSelection,
     onRowSelectionChange,
 }: Props<TData, TValue>) {
     const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
     const [bulkRestoreOpen, setBulkRestoreOpen] = useState(false);
     const [bulkForceDeleteOpen, setBulkForceDeleteOpen] = useState(false);
+    const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
+        {},
+    );
+    const [searchValue, setSearchValue] = useState(search ?? '');
 
     const table = useReactTable({
         data,
@@ -75,7 +90,8 @@ export function DataTable<TData extends { id: number }, TValue>({
                 typeof updater === 'function' ? updater(rowSelection) : updater;
             onRowSelectionChange(next);
         },
-        state: { rowSelection },
+        onColumnVisibilityChange: setColumnVisibility,
+        state: { rowSelection, columnVisibility },
         getRowId: (row) => String(row.id),
     });
 
@@ -84,6 +100,23 @@ export function DataTable<TData extends { id: number }, TValue>({
     const selectedIds = selectedRows.map(
         (row) => (row.original as { id: number }).id,
     );
+
+    const handleSearch = (val: string) => {
+        setSearchValue(val);
+        router.get(
+            index(),
+            { search: val, trashed },
+            { preserveScroll: true, preserveState: true, replace: true },
+        );
+    };
+
+    const handleTabChange = (val: string) => {
+        router.get(
+            index(),
+            { trashed: val === 'trashed', search: '' },
+            { preserveScroll: true, preserveState: true },
+        );
+    };
 
     function handleBulkDelete() {
         router.delete(bulkDestroy(), {
@@ -98,7 +131,6 @@ export function DataTable<TData extends { id: number }, TValue>({
 
     function handleBulkRestore() {
         router.post(
-            // <-- poprawione
             bulkRestore(),
             { ids: selectedIds },
             {
@@ -124,6 +156,77 @@ export function DataTable<TData extends { id: number }, TValue>({
 
     return (
         <div className="space-y-4 px-4 lg:px-6">
+            {/* Toolbar — tabs + search + columns */}
+            <div className="space-y-4">
+                <Tabs
+                    defaultValue={trashed ? 'trashed' : 'active'}
+                    onValueChange={handleTabChange}
+                >
+                    <TabsList>
+                        <TabsTrigger value="active">Active</TabsTrigger>
+                        <TabsTrigger value="trashed">Trashed</TabsTrigger>
+                    </TabsList>
+                </Tabs>
+
+                <div className="flex items-center gap-2">
+                    <Input
+                        placeholder={
+                            trashed
+                                ? 'Search trashed users...'
+                                : 'Search users...'
+                        }
+                        value={searchValue}
+                        onChange={(e) => handleSearch(e.target.value)}
+                        className="max-w-sm"
+                    />
+
+                    {/* Column visibility dropdown */}
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="ml-auto"
+                            >
+                                <Settings2 className="mr-2 h-4 w-4" />
+                                Columns
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-40">
+                            <DropdownMenuLabel>
+                                Toggle columns
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {table
+                                .getAllColumns()
+                                .filter(
+                                    (col) =>
+                                        col.getCanHide() &&
+                                        col.id !== 'select' &&
+                                        col.id !== 'actions',
+                                )
+                                .map((col) => (
+                                    <DropdownMenuCheckboxItem
+                                        key={col.id}
+                                        className="capitalize"
+                                        checked={col.getIsVisible()}
+                                        onCheckedChange={(val) =>
+                                            col.toggleVisibility(!!val)
+                                        }
+                                        onSelect={(e) => e.preventDefault()}
+                                    >
+                                        {col.id === 'created_at'
+                                            ? 'Created'
+                                            : col.id === 'deleted_at'
+                                              ? 'Deleted'
+                                              : col.id}
+                                    </DropdownMenuCheckboxItem>
+                                ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </div>
+
             {/* Bulk action bar */}
             {selectedCount > 0 && (
                 <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-2">
@@ -162,6 +265,7 @@ export function DataTable<TData extends { id: number }, TValue>({
                 </div>
             )}
 
+            {/* Table */}
             <div className="rounded-md border">
                 <Table>
                     <TableHeader>
