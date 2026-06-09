@@ -13,5 +13,7 @@ Route::middleware(['auth', 'verified'])
         });
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-        Route::resource('users', AdminUserController::class);
+
+        Route::delete('users/bulk', [AdminUserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
+        Route::resource('users', AdminUserController::class)->except(['show', 'create']);
     });

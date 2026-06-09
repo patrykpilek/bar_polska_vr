@@ -22,6 +22,7 @@ interface Props {
     perPage: number;
     total: number;
     search?: string;
+    onRowSelectionChange: (selection: Record<string, boolean>) => void;
 }
 
 export function DataTablePagination({
@@ -30,8 +31,10 @@ export function DataTablePagination({
     perPage,
     total,
     search,
+    onRowSelectionChange,
 }: Props) {
     const visitPage = (page: number) => {
+        onRowSelectionChange({});
         router.get(
             index(),
             {
