@@ -14,6 +14,15 @@ Route::middleware(['auth', 'verified'])
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+        // Bulk routes PRZED resource
         Route::delete('users/bulk', [AdminUserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
+        Route::post('users/bulk-restore', [AdminUserController::class, 'bulkRestore'])->name('users.bulk-restore');
+        Route::delete('users/bulk-force', [AdminUserController::class, 'bulkForceDestroy'])->name('users.bulk-force-destroy');
+
         Route::resource('users', AdminUserController::class)->except(['show', 'create']);
+
+        // Restore i forceDestroy dla pojedynczego usera
+        Route::post('users/{id}/restore', [AdminUserController::class, 'restore'])->name('users.restore');
+        Route::delete('users/{id}/force', [AdminUserController::class, 'forceDestroy'])->name('users.force-destroy');
+
     });

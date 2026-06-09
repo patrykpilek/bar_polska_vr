@@ -1,6 +1,10 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
-import { destroy } from '@/actions/App/Http/Controllers/Admin/AdminUserController';
+import {
+    destroy,
+    restore,
+    forceDestroy,
+} from '@/actions/App/Http/Controllers/Admin/AdminUserController';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -29,16 +33,20 @@ interface Props {
         search: string;
         sort: string;
         direction: string;
+        trashed: boolean; // <-- dodaj
     };
 }
 
 export default function Index({ users, filters }: Props) {
-    useFlash();
     const [editUser, setEditUser] = useState<User | null>(null);
     const [deleteUser, setDeleteUser] = useState<User | null>(null);
+    const [restoreUser, setRestoreUser] = useState<User | null>(null);
+    const [forceDeleteUser, setForceDeleteUser] = useState<User | null>(null);
     const [rowSelection, setRowSelection] = useState<Record<string, boolean>>(
         {},
     );
+
+    useFlash();
 
     function handleSingleDelete() {
         if (!deleteUser) {
@@ -49,7 +57,35 @@ export default function Index({ users, filters }: Props) {
             preserveScroll: true,
             onSuccess: () => {
                 setDeleteUser(null);
-                setRowSelection({}); // <-- reset checkboxów
+                setRowSelection({});
+            },
+        });
+    }
+
+    function handleRestore() {
+        if (!restoreUser) {
+            return;
+        }
+
+        router.post(restore(restoreUser.id),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => setRestoreUser(null),
+            },
+        );
+    }
+
+    function handleForceDelete() {
+        if (!forceDeleteUser) {
+            return;
+        }
+
+        router.delete(forceDestroy(forceDeleteUser.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setForceDeleteUser(null);
+                setRowSelection({});
             },
         });
     }
@@ -59,8 +95,11 @@ export default function Index({ users, filters }: Props) {
         direction: filters.direction,
         search: filters.search,
         perPage: users.per_page,
-        onEdit: (user) => setEditUser(user),
-        onDelete: (user) => setDeleteUser(user),
+        trashed: filters.trashed,
+        onEdit: setEditUser,
+        onDelete: setDeleteUser,
+        onRestore: setRestoreUser,
+        onForceDelete: setForceDeleteUser,
     });
 
     return (
@@ -71,7 +110,10 @@ export default function Index({ users, filters }: Props) {
                     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
                         <SectionCards />
 
-                        <DataTableToolbar search={filters.search} />
+                        <DataTableToolbar
+                            search={filters.search}
+                            trashed={filters.trashed}
+                        />
 
                         <DataTable
                             columns={columns}
@@ -80,32 +122,31 @@ export default function Index({ users, filters }: Props) {
                             search={filters.search}
                             sort={filters.sort}
                             direction={filters.direction}
-                            rowSelection={rowSelection} // <-- dodaj
-                            onRowSelectionChange={setRowSelection} // <-- dodaj
+                            trashed={filters.trashed}
+                            rowSelection={rowSelection}
+                            onRowSelectionChange={setRowSelection}
                         />
                     </div>
                 </div>
             </div>
 
-            {/* Edit dialog */}
             <UserFormDialog
                 user={editUser}
                 open={!!editUser}
                 onOpenChange={(open) => !open && setEditUser(null)}
             />
 
-            {/* Single delete confirmation */}
+            {/* Single delete */}
             <AlertDialog
                 open={!!deleteUser}
                 onOpenChange={(open) => !open && setDeleteUser(null)}
             >
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Delete user?</AlertDialogTitle>
+                        <AlertDialogTitle>Move to trash?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Are you sure you want to delete{' '}
-                            <strong>{deleteUser?.name}</strong>? This action
-                            cannot be undone.
+                            <strong>{deleteUser?.name}</strong> will be moved to
+                            trash. You can restore them later.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -114,7 +155,54 @@ export default function Index({ users, filters }: Props) {
                             onClick={handleSingleDelete}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
-                            Delete
+                            Move to Trash
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            {/* Restore */}
+            <AlertDialog
+                open={!!restoreUser}
+                onOpenChange={(open) => !open && setRestoreUser(null)}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Restore user?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            <strong>{restoreUser?.name}</strong> will be
+                            restored and regain access.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleRestore}>
+                            Restore
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            {/* Force delete */}
+            <AlertDialog
+                open={!!forceDeleteUser}
+                onOpenChange={(open) => !open && setForceDeleteUser(null)}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Permanently delete?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            <strong>{forceDeleteUser?.name}</strong> will be
+                            permanently deleted. This action cannot be undone.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={handleForceDelete}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                            Delete Permanently
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

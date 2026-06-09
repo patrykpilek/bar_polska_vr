@@ -9,39 +9,42 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Illuminate\Validation\Rules;
+use Inertia\Response;
 
 class AdminUserController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $search = $request->string('search');
         $perPage = $request->integer('per_page', 10);
         $sort = $request->string('sort', 'id');
         $direction = $request->string('direction', 'desc');
+        $trashed = $request->boolean('trashed', false);  // <-- dodaj
 
         $allowedSorts = [
             'id',
             'name',
             'email',
             'created_at',
+            'deleted_at',  // <-- dodaj
         ];
 
         if (! in_array($sort, $allowedSorts)) {
             $sort = 'id';
         }
 
-        $users = User::query()
-            ->when(
-                $search,
-                fn ($query) => $query->where(function ($query) use ($search) {
-                    $query
-                        ->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                })
-            )
+        $users = ($trashed ? User::onlyTrashed() : User::query())  // <-- zmień
+        ->when(
+            $search,
+            fn ($query) => $query->where(function ($query) use ($search) {
+                $query
+                    ->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            })
+        )
             ->orderBy($sort, $direction)
             ->paginate($perPage)
             ->withQueryString();
@@ -49,10 +52,11 @@ class AdminUserController extends Controller
         return Inertia::render('Admin/Users/Index', [
             'users' => $users,
             'filters' => [
-                'search' => $search,
-                'per_page' => $perPage,
-                'sort' => $sort,
+                'search'    => $search,
+                'per_page'  => $perPage,
+                'sort'      => $sort,
                 'direction' => $direction,
+                'trashed'   => $trashed,  // <-- dodaj
             ],
         ]);
     }
@@ -68,9 +72,21 @@ class AdminUserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        //
+        $validated = $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|string|email|max:255|unique:users',
+            'password' => ['required', Rules\Password::defaults()],
+        ]);
+
+        User::create([
+            'name'     => $validated['name'],
+            'email'    => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return back()->with('success', 'User created.');
     }
 
     /**
@@ -122,9 +138,10 @@ class AdminUserController extends Controller
 
         $user->delete();
 
-        return back()->with('success', 'User deleted.');
+        return back()->with('success', 'User moved to trash.');
     }
 
+    // Soft delete — bulk
     public function bulkDestroy(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -132,11 +149,58 @@ class AdminUserController extends Controller
             'ids.*' => 'integer|exists:users,id',
         ]);
 
-        // Nie pozwól usunąć własnego konta
         $ids = collect($validated['ids'])->reject(fn($id) => $id === auth()->id());
 
         User::whereIn('id', $ids)->delete();
 
-        return back()->with('success', "Deleted {$ids->count()} users.");
+        return back()->with('success', "Moved {$ids->count()} users to trash.");
+    }
+
+    // Przywróć — pojedynczy
+    public function restore(int $id): RedirectResponse
+    {
+        $user = User::onlyTrashed()->findOrFail($id);
+        $user->restore();
+
+        return back()->with('success', 'User restored.');
+    }
+
+    // Przywróć — bulk
+    public function bulkRestore(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids'   => 'required|array',
+            'ids.*' => 'integer',
+        ]);
+
+        User::onlyTrashed()->whereIn('id', $validated['ids'])->restore();
+
+        $count = count($validated['ids']);
+
+        return back()->with('success', "Restored {$count} users.");
+    }
+
+    // Trwałe usunięcie — pojedynczy
+    public function forceDestroy(int $id): RedirectResponse
+    {
+        $user = User::onlyTrashed()->findOrFail($id);
+        $user->forceDelete();
+
+        return back()->with('success', 'User permanently deleted.');
+    }
+
+    // Trwałe usunięcie — bulk
+    public function bulkForceDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids'   => 'required|array',
+            'ids.*' => 'integer',
+        ]);
+
+        User::onlyTrashed()->whereIn('id', $validated['ids'])->forceDelete();
+
+        $count = count($validated['ids']);
+
+        return back()->with('success', "Permanently deleted {$count} users.");
     }
 }

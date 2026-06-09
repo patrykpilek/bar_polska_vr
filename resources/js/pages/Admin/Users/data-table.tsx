@@ -3,13 +3,17 @@ import type { ColumnDef } from '@tanstack/react-table';
 import {
     flexRender,
     getCoreRowModel,
-    useReactTable,
     getFilteredRowModel,
+    useReactTable,
 } from '@tanstack/react-table';
-import { Trash2 } from 'lucide-react';
+import { RotateCcw, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
-import { bulkDestroy } from '@/actions/App/Http/Controllers/Admin/AdminUserController';
+import {
+    bulkDestroy,
+    bulkForceDestroy,
+    bulkRestore,
+} from '@/actions/App/Http/Controllers/Admin/AdminUserController';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -43,6 +47,7 @@ interface Props<TData, TValue> {
     search?: string;
     sort?: string;
     direction?: string;
+    trashed: boolean; // <-- dodane
     rowSelection: Record<string, boolean>;
     onRowSelectionChange: (selection: Record<string, boolean>) => void;
 }
@@ -52,10 +57,13 @@ export function DataTable<TData extends { id: number }, TValue>({
     data,
     pagination,
     search,
+    trashed, // <-- dodane
     rowSelection,
     onRowSelectionChange,
 }: Props<TData, TValue>) {
     const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+    const [bulkRestoreOpen, setBulkRestoreOpen] = useState(false);
+    const [bulkForceDeleteOpen, setBulkForceDeleteOpen] = useState(false);
 
     const table = useReactTable({
         data,
@@ -88,22 +96,69 @@ export function DataTable<TData extends { id: number }, TValue>({
         });
     }
 
+    function handleBulkRestore() {
+        router.post(
+            // <-- poprawione
+            bulkRestore(),
+            { ids: selectedIds },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    onRowSelectionChange({});
+                    setBulkRestoreOpen(false);
+                },
+            },
+        );
+    }
+
+    function handleBulkForceDelete() {
+        router.delete(bulkForceDestroy(), {
+            data: { ids: selectedIds },
+            preserveScroll: true,
+            onSuccess: () => {
+                onRowSelectionChange({});
+                setBulkForceDeleteOpen(false);
+            },
+        });
+    }
+
     return (
         <div className="space-y-4 px-4 lg:px-6">
-            {/* Bulk action bar — pojawia się tylko gdy coś zaznaczone */}
+            {/* Bulk action bar */}
             {selectedCount > 0 && (
                 <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-2">
                     <span className="text-sm font-medium text-destructive">
                         {selectedCount} selected
                     </span>
-                    <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => setBulkDeleteOpen(true)}
-                    >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Delete Selected
-                    </Button>
+                    {trashed ? (
+                        <>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setBulkRestoreOpen(true)}
+                            >
+                                <RotateCcw className="mr-2 h-4 w-4" />
+                                Restore Selected
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => setBulkForceDeleteOpen(true)}
+                            >
+                                <X className="mr-2 h-4 w-4" />
+                                Delete Permanently
+                            </Button>
+                        </>
+                    ) : (
+                        <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => setBulkDeleteOpen(true)}
+                        >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete Selected
+                        </Button>
+                    )}
                 </div>
             )}
 
@@ -166,16 +221,16 @@ export function DataTable<TData extends { id: number }, TValue>({
                 onRowSelectionChange={onRowSelectionChange}
             />
 
-            {/* Bulk delete confirmation */}
+            {/* Bulk soft delete */}
             <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>
-                            Delete {selectedCount} users?
+                            Move {selectedCount} users to trash?
                         </AlertDialogTitle>
                         <AlertDialogDescription>
-                            This action cannot be undone. All selected user
-                            accounts will be permanently removed.
+                            Selected users will be moved to trash. You can
+                            restore them later.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -184,7 +239,57 @@ export function DataTable<TData extends { id: number }, TValue>({
                             onClick={handleBulkDelete}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
-                            Delete {selectedCount} users
+                            Move {selectedCount} to Trash
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            {/* Bulk restore */}
+            <AlertDialog
+                open={bulkRestoreOpen}
+                onOpenChange={setBulkRestoreOpen}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Restore {selectedCount} users?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Selected users will be restored and regain access.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleBulkRestore}>
+                            Restore {selectedCount} users
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            {/* Bulk force delete */}
+            <AlertDialog
+                open={bulkForceDeleteOpen}
+                onOpenChange={setBulkForceDeleteOpen}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Permanently delete {selectedCount} users?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. All selected users
+                            will be permanently removed from the database.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={handleBulkForceDelete}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                            Delete {selectedCount} permanently
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
