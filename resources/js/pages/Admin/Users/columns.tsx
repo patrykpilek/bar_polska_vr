@@ -1,4 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
+import { BadgeCheck, ShieldOff } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RowActions } from '@/pages/Admin/Users/row-actions';
 import { SortableHeader } from '@/pages/Admin/Users/sortable-header';
@@ -90,6 +92,43 @@ export function getColumns({
             ),
         },
         {
+            accessorKey: 'email_verified_at',
+            header: () => (
+                <SortableHeader
+                    title="Email Verified"
+                    column="email_verified_at"
+                    currentSort={sort}
+                    currentDirection={direction}
+                    search={search}
+                    perPage={perPage}
+                />
+            ),
+            cell: ({ row }) => {
+                const date = row.original.email_verified_at;
+
+                return date ? (
+                    <Badge
+                        variant="outline"
+                        className="border-green-600 bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-400"
+                    >
+                        <BadgeCheck
+                            data-icon="inline-start"
+                            className="h-3.5 w-3.5"
+                        />
+                        {new Date(date).toLocaleDateString('en-GB')}
+                    </Badge>
+                ) : (
+                    <Badge variant="outline" className="text-muted-foreground">
+                        <ShieldOff
+                            data-icon="inline-start"
+                            className="h-3.5 w-3.5"
+                        />
+                        Not enabled
+                    </Badge>
+                );
+            },
+        },
+        {
             accessorKey: 'created_at',
             header: () => (
                 <SortableHeader
@@ -101,6 +140,66 @@ export function getColumns({
                     perPage={perPage}
                 />
             ),
+            cell: ({ row }) => {
+                const date = row.original.created_at;
+
+                return new Date(date).toLocaleDateString('en-GB');
+            },
+        },
+        {
+            accessorKey: 'updated_at',
+            header: () => (
+                <SortableHeader
+                    title="Updated"
+                    column="updated_at"
+                    currentSort={sort}
+                    currentDirection={direction}
+                    search={search}
+                    perPage={perPage}
+                />
+            ),
+            cell: ({ row }) => {
+                const date = row.original.updated_at;
+
+                return new Date(date).toLocaleDateString('en-GB');
+            },
+        },
+        {
+            accessorKey: 'two_factor_confirmed_at',
+            header: () => (
+                <SortableHeader
+                    title="2FA"
+                    column="two_factor_confirmed_at"
+                    currentSort={sort}
+                    currentDirection={direction}
+                    search={search}
+                    perPage={perPage}
+                />
+            ),
+            cell: ({ row }) => {
+                const date = row.original.two_factor_confirmed_at;
+
+                return date ? (
+                    <Badge
+                        variant="outline"
+                        className="border-green-600 bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-400"
+                    >
+                        <BadgeCheck
+                            data-icon="inline-start"
+                            className="h-3.5 w-3.5"
+                        />
+                        {new Date(date).toLocaleDateString('en-GB')}
+                    </Badge>
+                ) : (
+                    <Badge variant="outline" className="text-muted-foreground">
+                        <ShieldOff
+                            data-icon="inline-start"
+                            className="h-3.5 w-3.5"
+                        />
+                        Not enabled
+                    </Badge>
+                );
+            },
         },
         ...(trashed
             ? [
@@ -109,6 +208,13 @@ export function getColumns({
                       header: () => (
                           <span className="text-muted-foreground">Deleted</span>
                       ),
+                      cell: ({ row }) => {
+                          const date = row.original.deleted_at;
+
+                          return date
+                              ? new Date(date).toLocaleDateString('en-GB')
+                              : 'Not enabled';
+                      },
                   } as ColumnDef<User>,
               ]
             : []),

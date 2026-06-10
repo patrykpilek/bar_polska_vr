@@ -7,6 +7,8 @@ export type User = {
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
+    two_factor_confirmed_at: string | null;
     [key: string]: unknown;
 };
 

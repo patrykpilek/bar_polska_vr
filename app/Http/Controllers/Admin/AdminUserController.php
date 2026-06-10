@@ -29,7 +29,10 @@ class AdminUserController extends Controller
             'name',
             'email',
             'created_at',
+            'updated_at',
             'deleted_at',  // <-- dodaj
+            'two_factor_confirmed_at',  // <-- dodaj
+            'email_verified_at',  // <-- dodaj
         ];
 
         if (! in_array($sort, $allowedSorts)) {

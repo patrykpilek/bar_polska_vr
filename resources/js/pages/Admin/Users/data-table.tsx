@@ -219,7 +219,14 @@ export function DataTable<TData extends { id: number }, TValue>({
                                             ? 'Created'
                                             : col.id === 'deleted_at'
                                               ? 'Deleted'
-                                              : col.id}
+                                              : col.id === 'email_verified_at'
+                                                ? 'Email Verified'
+                                                : col.id ===
+                                                    'two_factor_confirmed_at'
+                                                  ? 'F2A'
+                                                  : col.id === 'updated_at'
+                                                    ? 'Updated'
+                                                    : col.id}
                                     </DropdownMenuCheckboxItem>
                                 ))}
                         </DropdownMenuContent>
