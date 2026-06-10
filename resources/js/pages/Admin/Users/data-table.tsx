@@ -6,7 +6,7 @@ import {
     getFilteredRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { RotateCcw, Settings2, Trash2, X } from 'lucide-react';
+import { Download, RotateCcw, Settings2, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import {
@@ -44,7 +44,19 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { buildCsv, downloadCsv, formatDateStamp } from '@/lib/export-csv';
 import { DataTablePagination } from './data-table-pagination';
+
+const columnLabels: Record<string, string> = {
+    id: 'ID',
+    name: 'Name',
+    email: 'Email',
+    email_verified_at: 'Email Verified',
+    created_at: 'Created',
+    updated_at: 'Updated',
+    two_factor_confirmed_at: '2FA',
+    deleted_at: 'Deleted',
+};
 
 interface Props<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -100,6 +112,27 @@ export function DataTable<TData extends { id: number }, TValue>({
     const selectedIds = selectedRows.map(
         (row) => (row.original as { id: number }).id,
     );
+
+    const totalRowCount = table.getFilteredRowModel().rows.length;
+
+    function handleExportCsv() {
+        const rows =
+            selectedCount > 0 ? selectedRows : table.getFilteredRowModel().rows;
+        const exportColumns = table
+            .getVisibleLeafColumns()
+            .filter((col) => col.id !== 'select' && col.id !== 'actions');
+        const headers = exportColumns.map(
+            (col) => columnLabels[col.id] ?? col.id,
+        );
+        const body = rows.map((row) =>
+            exportColumns.map((col) => row.getValue(col.id)),
+        );
+
+        downloadCsv(
+            `users-${formatDateStamp(new Date())}.csv`,
+            buildCsv(headers, body),
+        );
+    }
 
     const handleSearch = (val: string) => {
         setSearchValue(val);
@@ -180,14 +213,21 @@ export function DataTable<TData extends { id: number }, TValue>({
                         className="max-w-sm"
                     />
 
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="ml-auto"
+                        onClick={handleExportCsv}
+                        disabled={totalRowCount === 0}
+                    >
+                        <Download className="mr-2 h-4 w-4" />
+                        Export CSV
+                    </Button>
+
                     {/* Column visibility dropdown */}
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="ml-auto"
-                            >
+                            <Button variant="outline" size="sm">
                                 <Settings2 className="mr-2 h-4 w-4" />
                                 Columns
                             </Button>
@@ -215,18 +255,7 @@ export function DataTable<TData extends { id: number }, TValue>({
                                         }
                                         onSelect={(e) => e.preventDefault()}
                                     >
-                                        {col.id === 'created_at'
-                                            ? 'Created'
-                                            : col.id === 'deleted_at'
-                                              ? 'Deleted'
-                                              : col.id === 'email_verified_at'
-                                                ? 'Email Verified'
-                                                : col.id ===
-                                                    'two_factor_confirmed_at'
-                                                  ? 'F2A'
-                                                  : col.id === 'updated_at'
-                                                    ? 'Updated'
-                                                    : col.id}
+                                        {columnLabels[col.id] ?? col.id}
                                     </DropdownMenuCheckboxItem>
                                 ))}
                         </DropdownMenuContent>
