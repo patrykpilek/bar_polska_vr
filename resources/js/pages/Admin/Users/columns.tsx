@@ -1,10 +1,39 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { BadgeCheck, ShieldOff } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RowActions } from '@/pages/Admin/Users/row-actions';
 import { SortableHeader } from '@/pages/Admin/Users/sortable-header';
 import type { User } from '@/types';
+
+function getInitials(name: string): string {
+    return name
+        .split(' ')
+        .map((part) => part.charAt(0))
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+}
+
+function getAvatarColor(name: string): string {
+    const colors = [
+        'bg-red-500',
+        'bg-orange-500',
+        'bg-amber-500',
+        'bg-green-500',
+        'bg-teal-500',
+        'bg-blue-500',
+        'bg-indigo-500',
+        'bg-purple-500',
+        'bg-pink-500',
+    ];
+    const index = name
+        .split('')
+        .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+
+    return colors[index % colors.length];
+}
 
 export function getColumns({
     sort,
@@ -76,6 +105,18 @@ export function getColumns({
                     search={search}
                     perPage={perPage}
                 />
+            ),
+            cell: ({ row }) => (
+                <div className="flex items-center gap-3">
+                    <Avatar className="h-8 w-8">
+                        <AvatarFallback
+                            className={`text-xs text-white ${getAvatarColor(row.original.name)}`}
+                        >
+                            {getInitials(row.original.name)}
+                        </AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium">{row.original.name}</span>
+                </div>
             ),
         },
         {
