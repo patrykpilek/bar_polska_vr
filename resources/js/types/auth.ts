@@ -9,6 +9,8 @@ export type User = {
     updated_at: string;
     deleted_at: string | null;
     two_factor_confirmed_at: string | null;
+    last_login_at: string | null;
+    last_activity_at: string | null;
     [key: string]: unknown;
 };
 

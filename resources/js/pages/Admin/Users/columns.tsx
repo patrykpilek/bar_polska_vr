@@ -272,6 +272,42 @@ export function getColumns({
             cell: ({ row }) => <RelativeDate value={row.original.updated_at} />,
         },
         {
+            accessorKey: 'last_login_at',
+            header: () => (
+                <SortableHeader
+                    title="Last Login"
+                    column="last_login_at"
+                    currentSort={sort}
+                    currentDirection={direction}
+                    search={search}
+                    perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
+                />
+            ),
+            cell: ({ row }) => (
+                <RelativeDate value={row.original.last_login_at} />
+            ),
+        },
+        {
+            accessorKey: 'last_activity_at',
+            header: () => (
+                <SortableHeader
+                    title="Last Activity"
+                    column="last_activity_at"
+                    currentSort={sort}
+                    currentDirection={direction}
+                    search={search}
+                    perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
+                />
+            ),
+            cell: ({ row }) => (
+                <RelativeDate value={row.original.last_activity_at} />
+            ),
+        },
+        {
             accessorKey: 'two_factor_confirmed_at',
             header: () => (
                 <SortableHeader

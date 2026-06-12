@@ -42,6 +42,8 @@ class AdminUserController extends Controller
             'deleted_at',  // <-- dodaj
             'two_factor_confirmed_at',  // <-- dodaj
             'email_verified_at',  // <-- dodaj
+            'last_login_at',
+            'last_activity_at',
         ];
 
         if (! in_array($sort, $allowedSorts)) {
@@ -49,6 +51,7 @@ class AdminUserController extends Controller
         }
 
         $users = ($trashed ? User::onlyTrashed() : User::query())  // <-- zmień
+            ->withMax('sessions as last_activity_at', 'last_activity')
             ->when(
                 $search,
                 fn ($query) => $query->where(function ($query) use ($search) {
