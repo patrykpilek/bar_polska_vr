@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useFlash } from '@/hooks/use-flash';
 import AdminLayout from '@/layouts/admin-layout';
+import type { EditingCell } from '@/pages/Admin/Users/editable-cell';
 import { SectionCards } from '@/pages/Admin/Users/section-cards';
 import { dashboard as dashboardIndex } from '@/routes/admin';
 import { index as usersIndex } from '@/routes/admin/users';
@@ -48,6 +49,7 @@ export default function Index({ users, filters }: Props) {
     const [rowSelection, setRowSelection] = useState<Record<string, boolean>>(
         {},
     );
+    const [editingCell, setEditingCell] = useState<EditingCell | null>(null);
 
     useFlash();
 
@@ -70,7 +72,8 @@ export default function Index({ users, filters }: Props) {
             return;
         }
 
-        router.post(restore(restoreUser.id),
+        router.post(
+            restore(restoreUser.id),
             {},
             {
                 preserveScroll: true,
@@ -99,6 +102,8 @@ export default function Index({ users, filters }: Props) {
         search: filters.search,
         perPage: users.per_page,
         trashed: filters.trashed,
+        editingCell,
+        onEditingCellChange: setEditingCell,
         onEdit: setEditUser,
         onDelete: setDeleteUser,
         onRestore: setRestoreUser,

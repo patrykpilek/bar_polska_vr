@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BulkVerifyUsersRequest;
+use App\Http\Requests\Admin\InlineUpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -128,6 +129,14 @@ class AdminUserController extends Controller
                 ? ['password' => Hash::make($validated['password'])]
                 : []),
         ]);
+
+        return back()->with('success', 'User updated.');
+    }
+
+    // Edycja inline — pojedyncze pole (name lub email)
+    public function inlineUpdate(InlineUpdateUserRequest $request, User $user): RedirectResponse
+    {
+        $user->update($request->validated());
 
         return back()->with('success', 'User updated.');
     }

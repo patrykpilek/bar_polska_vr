@@ -19,6 +19,7 @@ Route::middleware(['auth', 'verified'])
         Route::post('users/bulk-restore', [AdminUserController::class, 'bulkRestore'])->name('users.bulk-restore');
         Route::delete('users/bulk-force', [AdminUserController::class, 'bulkForceDestroy'])->name('users.bulk-force-destroy');
         Route::post('users/bulk-verify', [AdminUserController::class, 'bulkVerify'])->name('users.bulk-verify');
+        Route::patch('users/{user}/inline', [AdminUserController::class, 'inlineUpdate'])->name('users.inline-update');
 
         Route::resource('users', AdminUserController::class)->except(['show', 'create']);
 

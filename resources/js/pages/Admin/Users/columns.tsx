@@ -3,6 +3,8 @@ import { BadgeCheck, ShieldOff } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { EditableCell } from '@/pages/Admin/Users/editable-cell';
+import type { EditingCell } from '@/pages/Admin/Users/editable-cell';
 import { RowActions } from '@/pages/Admin/Users/row-actions';
 import { SortableHeader } from '@/pages/Admin/Users/sortable-header';
 import type { User } from '@/types';
@@ -41,6 +43,8 @@ export function getColumns({
     search,
     perPage,
     trashed,
+    editingCell,
+    onEditingCellChange,
     onEdit,
     onDelete,
     onRestore,
@@ -51,6 +55,8 @@ export function getColumns({
     search?: string;
     perPage?: number;
     trashed: boolean;
+    editingCell: EditingCell | null;
+    onEditingCellChange: (cell: EditingCell | null) => void;
     onEdit: (user: User) => void;
     onDelete: (user: User) => void;
     onRestore: (user: User) => void;
@@ -106,18 +112,44 @@ export function getColumns({
                     perPage={perPage}
                 />
             ),
-            cell: ({ row }) => (
-                <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
-                        <AvatarFallback
-                            className={`text-xs text-white ${getAvatarColor(row.original.name)}`}
-                        >
-                            {getInitials(row.original.name)}
-                        </AvatarFallback>
-                    </Avatar>
-                    <span className="font-medium">{row.original.name}</span>
-                </div>
-            ),
+            cell: ({ row }) => {
+                const display = (
+                    <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8">
+                            <AvatarFallback
+                                className={`text-xs text-white ${getAvatarColor(row.original.name)}`}
+                            >
+                                {getInitials(row.original.name)}
+                            </AvatarFallback>
+                        </Avatar>
+                        <span className="font-medium">{row.original.name}</span>
+                    </div>
+                );
+
+                if (trashed) {
+                    return display;
+                }
+
+                return (
+                    <EditableCell
+                        user={row.original}
+                        field="name"
+                        isEditing={
+                            editingCell?.userId === row.original.id &&
+                            editingCell?.field === 'name'
+                        }
+                        onStartEdit={() =>
+                            onEditingCellChange({
+                                userId: row.original.id,
+                                field: 'name',
+                            })
+                        }
+                        onStopEdit={() => onEditingCellChange(null)}
+                    >
+                        {display}
+                    </EditableCell>
+                );
+            },
         },
         {
             accessorKey: 'email',
@@ -131,6 +163,31 @@ export function getColumns({
                     perPage={perPage}
                 />
             ),
+            cell: ({ row }) => {
+                if (trashed) {
+                    return row.original.email;
+                }
+
+                return (
+                    <EditableCell
+                        user={row.original}
+                        field="email"
+                        isEditing={
+                            editingCell?.userId === row.original.id &&
+                            editingCell?.field === 'email'
+                        }
+                        onStartEdit={() =>
+                            onEditingCellChange({
+                                userId: row.original.id,
+                                field: 'email',
+                            })
+                        }
+                        onStopEdit={() => onEditingCellChange(null)}
+                    >
+                        {row.original.email}
+                    </EditableCell>
+                );
+            },
         },
         {
             accessorKey: 'email_verified_at',
