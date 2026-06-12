@@ -18,6 +18,7 @@ Route::middleware(['auth', 'verified'])
         Route::delete('users/bulk', [AdminUserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
         Route::post('users/bulk-restore', [AdminUserController::class, 'bulkRestore'])->name('users.bulk-restore');
         Route::delete('users/bulk-force', [AdminUserController::class, 'bulkForceDestroy'])->name('users.bulk-force-destroy');
+        Route::post('users/bulk-verify', [AdminUserController::class, 'bulkVerify'])->name('users.bulk-verify');
 
         Route::resource('users', AdminUserController::class)->except(['show', 'create']);
 

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\BulkVerifyUsersRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Inertia\Inertia;
 use Illuminate\Validation\Rules;
+use Inertia\Inertia;
 use Inertia\Response;
 
 class AdminUserController extends Controller
@@ -40,14 +42,14 @@ class AdminUserController extends Controller
         }
 
         $users = ($trashed ? User::onlyTrashed() : User::query())  // <-- zmień
-        ->when(
-            $search,
-            fn ($query) => $query->where(function ($query) use ($search) {
-                $query
-                    ->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            })
-        )
+            ->when(
+                $search,
+                fn ($query) => $query->where(function ($query) use ($search) {
+                    $query
+                        ->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                })
+            )
             ->orderBy($sort, $direction)
             ->paginate($perPage)
             ->withQueryString();
@@ -55,11 +57,11 @@ class AdminUserController extends Controller
         return Inertia::render('Admin/Users/Index', [
             'users' => $users,
             'filters' => [
-                'search'    => $search,
-                'per_page'  => $perPage,
-                'sort'      => $sort,
+                'search' => $search,
+                'per_page' => $perPage,
+                'sort' => $sort,
                 'direction' => $direction,
-                'trashed'   => $trashed,  // <-- dodaj
+                'trashed' => $trashed,  // <-- dodaj
             ],
         ]);
     }
@@ -78,14 +80,14 @@ class AdminUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|string|email|max:255|unique:users',
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
             'password' => ['required', Rules\Password::defaults()],
         ]);
 
         User::create([
-            'name'     => $validated['name'],
-            'email'    => $validated['email'],
+            'name' => $validated['name'],
+            'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
 
@@ -114,15 +116,15 @@ class AdminUserController extends Controller
     public function update(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
             'password' => ['nullable', 'string', Rules\Password::defaults()],
         ]);
 
         $user->update([
-            'name'  => $validated['name'],
+            'name' => $validated['name'],
             'email' => $validated['email'],
-            ...(!empty($validated['password'])
+            ...(! empty($validated['password'])
                 ? ['password' => Hash::make($validated['password'])]
                 : []),
         ]);
@@ -148,15 +150,29 @@ class AdminUserController extends Controller
     public function bulkDestroy(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'ids'   => 'required|array',
+            'ids' => 'required|array',
             'ids.*' => 'integer|exists:users,id',
         ]);
 
-        $ids = collect($validated['ids'])->reject(fn($id) => $id === auth()->id());
+        $ids = collect($validated['ids'])->reject(fn ($id) => $id === auth()->id());
 
         User::whereIn('id', $ids)->delete();
 
         return back()->with('success', "Moved {$ids->count()} users to trash.");
+    }
+
+    // Weryfikacja e-mail — bulk
+    public function bulkVerify(BulkVerifyUsersRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        $count = DB::transaction(
+            fn (): int => User::whereIn('id', $validated['ids'])
+                ->whereNull('email_verified_at')
+                ->update(['email_verified_at' => now()])
+        );
+
+        return back()->with('success', "Verified {$count} users.");
     }
 
     // Przywróć — pojedynczy
@@ -172,7 +188,7 @@ class AdminUserController extends Controller
     public function bulkRestore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'ids'   => 'required|array',
+            'ids' => 'required|array',
             'ids.*' => 'integer',
         ]);
 
@@ -196,7 +212,7 @@ class AdminUserController extends Controller
     public function bulkForceDestroy(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'ids'   => 'required|array',
+            'ids' => 'required|array',
             'ids.*' => 'integer',
         ]);
 

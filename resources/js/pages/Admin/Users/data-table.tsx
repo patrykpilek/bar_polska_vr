@@ -6,13 +6,22 @@ import {
     getFilteredRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import { Download, RotateCcw, Settings2, Trash2, X } from 'lucide-react';
+import {
+    BadgeCheck,
+    Download,
+    LoaderCircle,
+    RotateCcw,
+    Settings2,
+    Trash2,
+    X,
+} from 'lucide-react';
 import { useState } from 'react';
 
 import {
     bulkDestroy,
     bulkForceDestroy,
     bulkRestore,
+    bulkVerify,
     index,
 } from '@/actions/App/Http/Controllers/Admin/AdminUserController';
 import {
@@ -75,7 +84,10 @@ interface Props<TData, TValue> {
     onRowSelectionChange: (selection: Record<string, boolean>) => void;
 }
 
-export function DataTable<TData extends { id: number }, TValue>({
+export function DataTable<
+    TData extends { id: number; email_verified_at: string | null },
+    TValue,
+>({
     columns,
     data,
     pagination,
@@ -87,6 +99,7 @@ export function DataTable<TData extends { id: number }, TValue>({
     const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
     const [bulkRestoreOpen, setBulkRestoreOpen] = useState(false);
     const [bulkForceDeleteOpen, setBulkForceDeleteOpen] = useState(false);
+    const [verifying, setVerifying] = useState(false);
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
         {},
     );
@@ -111,6 +124,10 @@ export function DataTable<TData extends { id: number }, TValue>({
     const selectedCount = selectedRows.length;
     const selectedIds = selectedRows.map(
         (row) => (row.original as { id: number }).id,
+    );
+
+    const hasUnverifiedSelected = selectedRows.some(
+        (row) => row.original.email_verified_at === null,
     );
 
     const totalRowCount = table.getFilteredRowModel().rows.length;
@@ -150,6 +167,19 @@ export function DataTable<TData extends { id: number }, TValue>({
             { preserveScroll: true, preserveState: true },
         );
     };
+
+    function handleBulkVerify() {
+        router.post(
+            bulkVerify(),
+            { ids: selectedIds },
+            {
+                preserveScroll: true,
+                onStart: () => setVerifying(true),
+                onFinish: () => setVerifying(false),
+                onSuccess: () => onRowSelectionChange({}),
+            },
+        );
+    }
 
     function handleBulkDelete() {
         router.delete(bulkDestroy(), {
@@ -289,14 +319,33 @@ export function DataTable<TData extends { id: number }, TValue>({
                             </Button>
                         </>
                     ) : (
-                        <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => setBulkDeleteOpen(true)}
-                        >
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete Selected
-                        </Button>
+                        <>
+                            {hasUnverifiedSelected && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleBulkVerify}
+                                    disabled={verifying}
+                                >
+                                    {verifying ? (
+                                        <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <BadgeCheck className="mr-2 h-4 w-4" />
+                                    )}
+                                    {verifying
+                                        ? 'Verifying...'
+                                        : 'Verify Selected'}
+                                </Button>
+                            )}
+                            <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => setBulkDeleteOpen(true)}
+                            >
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete Selected
+                            </Button>
+                        </>
                     )}
                 </div>
             )}
