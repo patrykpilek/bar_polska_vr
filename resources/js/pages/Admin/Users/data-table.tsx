@@ -56,6 +56,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { buildCsv, downloadCsv, formatDateStamp } from '@/lib/export-csv';
 import { DataTablePagination } from './data-table-pagination';
+import { showUndoDeleteToast } from './undo-delete-toast';
 
 const columnLabels: Record<string, string> = {
     id: 'ID',
@@ -102,6 +103,7 @@ export function DataTable<
     onRowSelectionChange,
 }: Props<TData, TValue>) {
     const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+    const [bulkDeleting, setBulkDeleting] = useState(false);
     const [bulkRestoreOpen, setBulkRestoreOpen] = useState(false);
     const [bulkForceDeleteOpen, setBulkForceDeleteOpen] = useState(false);
     const [verifying, setVerifying] = useState(false);
@@ -233,12 +235,17 @@ export function DataTable<
     }
 
     function handleBulkDelete() {
+        const ids = selectedIds;
+
         router.delete(bulkDestroy(), {
-            data: { ids: selectedIds },
+            data: { ids },
             preserveScroll: true,
+            onStart: () => setBulkDeleting(true),
+            onFinish: () => setBulkDeleting(false),
             onSuccess: () => {
                 onRowSelectionChange({});
                 setBulkDeleteOpen(false);
+                showUndoDeleteToast(ids);
             },
         });
     }
@@ -534,9 +541,12 @@ export function DataTable<
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleBulkDelete}
+                            disabled={bulkDeleting}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
-                            Move {selectedCount} to Trash
+                            {bulkDeleting
+                                ? 'Deleting...'
+                                : `Move ${selectedCount} to Trash`}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

@@ -24,6 +24,7 @@ import { index as usersIndex } from '@/routes/admin/users';
 import type { BreadcrumbItem, PaginatedData, User } from '@/types';
 import { getColumns } from './columns';
 import { DataTable } from './data-table';
+import { showUndoDeleteToast } from './undo-delete-toast';
 import { UserFormDialog } from './user-form-dialog';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -46,6 +47,7 @@ interface Props {
 export default function Index({ users, filters }: Props) {
     const [editUser, setEditUser] = useState<User | null>(null);
     const [deleteUser, setDeleteUser] = useState<User | null>(null);
+    const [deleting, setDeleting] = useState(false);
     const [restoreUser, setRestoreUser] = useState<User | null>(null);
     const [forceDeleteUser, setForceDeleteUser] = useState<User | null>(null);
     const [rowSelection, setRowSelection] = useState<Record<string, boolean>>(
@@ -60,11 +62,23 @@ export default function Index({ users, filters }: Props) {
             return;
         }
 
+        const ids = [deleteUser.id];
+
         router.delete(destroy(deleteUser.id), {
             preserveScroll: true,
-            onSuccess: () => {
+            onStart: () => setDeleting(true),
+            onFinish: () => setDeleting(false),
+            onSuccess: (page) => {
                 setDeleteUser(null);
                 setRowSelection({});
+
+                const flash = page.props.flash as
+                    | { error?: string }
+                    | undefined;
+
+                if (!flash?.error) {
+                    showUndoDeleteToast(ids);
+                }
             },
         });
     }
@@ -162,9 +176,10 @@ export default function Index({ users, filters }: Props) {
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleSingleDelete}
+                            disabled={deleting}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
-                            Move to Trash
+                            {deleting ? 'Deleting...' : 'Move to Trash'}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

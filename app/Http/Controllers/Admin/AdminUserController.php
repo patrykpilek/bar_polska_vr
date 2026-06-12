@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\BulkDestroyUsersRequest;
+use App\Http\Requests\Admin\BulkRestoreUsersRequest;
 use App\Http\Requests\Admin\BulkVerifyUsersRequest;
 use App\Http\Requests\Admin\IndexUsersRequest;
 use App\Http\Requests\Admin\InlineUpdateUserRequest;
@@ -166,22 +168,19 @@ class AdminUserController extends Controller
 
         $user->delete();
 
-        return back()->with('success', 'User moved to trash.');
+        return back();
     }
 
     // Soft delete — bulk
-    public function bulkDestroy(Request $request): RedirectResponse
+    public function bulkDestroy(BulkDestroyUsersRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'ids' => 'required|array',
-            'ids.*' => 'integer|exists:users,id',
-        ]);
+        $validated = $request->validated();
 
         $ids = collect($validated['ids'])->reject(fn ($id) => $id === auth()->id());
 
-        User::whereIn('id', $ids)->delete();
+        DB::transaction(fn (): int => User::whereIn('id', $ids)->delete());
 
-        return back()->with('success', "Moved {$ids->count()} users to trash.");
+        return back();
     }
 
     // Weryfikacja e-mail — bulk
@@ -208,18 +207,20 @@ class AdminUserController extends Controller
     }
 
     // Przywróć — bulk
-    public function bulkRestore(Request $request): RedirectResponse
+    public function bulkRestore(BulkRestoreUsersRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'ids' => 'required|array',
-            'ids.*' => 'integer',
-        ]);
+        $validated = $request->validated();
 
-        User::onlyTrashed()->whereIn('id', $validated['ids'])->restore();
+        $count = DB::transaction(
+            fn (): int => User::onlyTrashed()
+                ->whereIn('id', $validated['ids'])
+                ->restore()
+        );
 
-        $count = count($validated['ids']);
-
-        return back()->with('success', "Restored {$count} users.");
+        return back()->with(
+            'success',
+            $count === 1 ? 'User restored.' : "Restored {$count} users."
+        );
     }
 
     // Trwałe usunięcie — pojedynczy
