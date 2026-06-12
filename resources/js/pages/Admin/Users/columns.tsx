@@ -1,5 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { BadgeCheck, ShieldOff } from 'lucide-react';
+import { RelativeDate } from '@/components/relative-date';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -213,7 +214,7 @@ export function getColumns({
                             data-icon="inline-start"
                             className="h-3.5 w-3.5"
                         />
-                        {new Date(date).toLocaleDateString('en-GB')}
+                        <RelativeDate value={date} />
                     </Badge>
                 ) : (
                     <Badge variant="outline" className="text-muted-foreground">
@@ -238,11 +239,7 @@ export function getColumns({
                     perPage={perPage}
                 />
             ),
-            cell: ({ row }) => {
-                const date = row.original.created_at;
-
-                return new Date(date).toLocaleDateString('en-GB');
-            },
+            cell: ({ row }) => <RelativeDate value={row.original.created_at} />,
         },
         {
             accessorKey: 'updated_at',
@@ -256,11 +253,7 @@ export function getColumns({
                     perPage={perPage}
                 />
             ),
-            cell: ({ row }) => {
-                const date = row.original.updated_at;
-
-                return new Date(date).toLocaleDateString('en-GB');
-            },
+            cell: ({ row }) => <RelativeDate value={row.original.updated_at} />,
         },
         {
             accessorKey: 'two_factor_confirmed_at',
@@ -286,7 +279,7 @@ export function getColumns({
                             data-icon="inline-start"
                             className="h-3.5 w-3.5"
                         />
-                        {new Date(date).toLocaleDateString('en-GB')}
+                        <RelativeDate value={date} />
                     </Badge>
                 ) : (
                     <Badge variant="outline" className="text-muted-foreground">
