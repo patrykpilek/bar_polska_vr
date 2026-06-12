@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BulkVerifyUsersRequest;
+use App\Http\Requests\Admin\IndexUsersRequest;
 use App\Http\Requests\Admin\InlineUpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
@@ -19,13 +21,15 @@ class AdminUserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): Response
+    public function index(IndexUsersRequest $request): Response
     {
         $search = $request->string('search');
         $perPage = $request->integer('per_page', 10);
         $sort = $request->string('sort', 'id');
         $direction = $request->string('direction', 'desc');
         $trashed = $request->boolean('trashed', false);  // <-- dodaj
+        $createdFrom = $request->validated('created_from');
+        $createdTo = $request->validated('created_to');
 
         $allowedSorts = [
             'id',
@@ -51,6 +55,14 @@ class AdminUserController extends Controller
                         ->orWhere('email', 'like', "%{$search}%");
                 })
             )
+            ->when(
+                $createdFrom,
+                fn ($query) => $query->where('created_at', '>=', Carbon::parse($createdFrom)->startOfDay())
+            )
+            ->when(
+                $createdTo,
+                fn ($query) => $query->where('created_at', '<=', Carbon::parse($createdTo)->endOfDay())
+            )
             ->orderBy($sort, $direction)
             ->paginate($perPage)
             ->withQueryString();
@@ -63,6 +75,8 @@ class AdminUserController extends Controller
                 'sort' => $sort,
                 'direction' => $direction,
                 'trashed' => $trashed,  // <-- dodaj
+                'created_from' => $createdFrom,
+                'created_to' => $createdTo,
             ],
         ]);
     }

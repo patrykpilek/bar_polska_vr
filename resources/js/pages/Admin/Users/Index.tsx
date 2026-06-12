@@ -38,6 +38,8 @@ interface Props {
         sort: string;
         direction: string;
         trashed: boolean;
+        created_from: string | null;
+        created_to: string | null;
     };
 }
 
@@ -101,6 +103,8 @@ export default function Index({ users, filters }: Props) {
         direction: filters.direction,
         search: filters.search,
         perPage: users.per_page,
+        createdFrom: filters.created_from ?? undefined,
+        createdTo: filters.created_to ?? undefined,
         trashed: filters.trashed,
         editingCell,
         onEditingCellChange: setEditingCell,
@@ -125,6 +129,8 @@ export default function Index({ users, filters }: Props) {
                             search={filters.search}
                             sort={filters.sort}
                             direction={filters.direction}
+                            createdFrom={filters.created_from ?? undefined}
+                            createdTo={filters.created_to ?? undefined}
                             trashed={filters.trashed}
                             rowSelection={rowSelection}
                             onRowSelectionChange={setRowSelection}

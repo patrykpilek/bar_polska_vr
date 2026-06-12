@@ -43,6 +43,8 @@ export function getColumns({
     direction,
     search,
     perPage,
+    createdFrom,
+    createdTo,
     trashed,
     editingCell,
     onEditingCellChange,
@@ -55,6 +57,8 @@ export function getColumns({
     direction?: string;
     search?: string;
     perPage?: number;
+    createdFrom?: string;
+    createdTo?: string;
     trashed: boolean;
     editingCell: EditingCell | null;
     onEditingCellChange: (cell: EditingCell | null) => void;
@@ -98,6 +102,8 @@ export function getColumns({
                     currentDirection={direction}
                     search={search}
                     perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
                 />
             ),
         },
@@ -111,6 +117,8 @@ export function getColumns({
                     currentDirection={direction}
                     search={search}
                     perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
                 />
             ),
             cell: ({ row }) => {
@@ -162,6 +170,8 @@ export function getColumns({
                     currentDirection={direction}
                     search={search}
                     perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
                 />
             ),
             cell: ({ row }) => {
@@ -200,6 +210,8 @@ export function getColumns({
                     currentDirection={direction}
                     search={search}
                     perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
                 />
             ),
             cell: ({ row }) => {
@@ -237,6 +249,8 @@ export function getColumns({
                     currentDirection={direction}
                     search={search}
                     perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
                 />
             ),
             cell: ({ row }) => <RelativeDate value={row.original.created_at} />,
@@ -251,6 +265,8 @@ export function getColumns({
                     currentDirection={direction}
                     search={search}
                     perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
                 />
             ),
             cell: ({ row }) => <RelativeDate value={row.original.updated_at} />,
@@ -265,6 +281,8 @@ export function getColumns({
                     currentDirection={direction}
                     search={search}
                     perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
                 />
             ),
             cell: ({ row }) => {

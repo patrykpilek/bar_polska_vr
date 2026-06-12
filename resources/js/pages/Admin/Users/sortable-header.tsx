@@ -13,6 +13,8 @@ interface Props {
 
     search?: string;
     perPage?: number;
+    createdFrom?: string;
+    createdTo?: string;
 }
 
 export function SortableHeader({
@@ -22,6 +24,8 @@ export function SortableHeader({
     currentDirection,
     search,
     perPage,
+    createdFrom,
+    createdTo,
 }: Props) {
     const handleSort = () => {
         const direction =
@@ -36,6 +40,8 @@ export function SortableHeader({
                 per_page: perPage,
                 sort: column,
                 direction,
+                created_from: createdFrom,
+                created_to: createdTo,
             },
             {
                 preserveState: true,

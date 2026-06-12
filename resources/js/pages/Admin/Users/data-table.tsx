@@ -44,6 +44,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     Table,
     TableBody,
@@ -79,6 +80,8 @@ interface Props<TData, TValue> {
     search?: string;
     sort?: string;
     direction?: string;
+    createdFrom?: string;
+    createdTo?: string;
     trashed: boolean;
     rowSelection: Record<string, boolean>;
     onRowSelectionChange: (selection: Record<string, boolean>) => void;
@@ -92,6 +95,8 @@ export function DataTable<
     data,
     pagination,
     search,
+    createdFrom,
+    createdTo,
     trashed,
     rowSelection,
     onRowSelectionChange,
@@ -104,6 +109,8 @@ export function DataTable<
         {},
     );
     const [searchValue, setSearchValue] = useState(search ?? '');
+    const [createdFromValue, setCreatedFromValue] = useState(createdFrom ?? '');
+    const [createdToValue, setCreatedToValue] = useState(createdTo ?? '');
 
     const table = useReactTable({
         data,
@@ -155,12 +162,56 @@ export function DataTable<
         setSearchValue(val);
         router.get(
             index(),
-            { search: val, trashed },
+            {
+                search: val,
+                trashed,
+                created_from: createdFromValue || undefined,
+                created_to: createdToValue || undefined,
+            },
+            { preserveScroll: true, preserveState: true, replace: true },
+        );
+    };
+
+    const handleDateFilterChange = (
+        field: 'created_from' | 'created_to',
+        val: string,
+    ) => {
+        const from = field === 'created_from' ? val : createdFromValue;
+        const to = field === 'created_to' ? val : createdToValue;
+
+        setCreatedFromValue(from);
+        setCreatedToValue(to);
+
+        router.get(
+            index(),
+            {
+                search: searchValue,
+                trashed,
+                created_from: from || undefined,
+                created_to: to || undefined,
+            },
+            { preserveScroll: true, preserveState: true, replace: true },
+        );
+    };
+
+    const hasActiveFilters =
+        searchValue !== '' || createdFromValue !== '' || createdToValue !== '';
+
+    const handleResetFilters = () => {
+        setSearchValue('');
+        setCreatedFromValue('');
+        setCreatedToValue('');
+        router.get(
+            index(),
+            { trashed },
             { preserveScroll: true, preserveState: true, replace: true },
         );
     };
 
     const handleTabChange = (val: string) => {
+        setSearchValue('');
+        setCreatedFromValue('');
+        setCreatedToValue('');
         router.get(
             index(),
             { trashed: val === 'trashed', search: '' },
@@ -231,7 +282,7 @@ export function DataTable<
                     </TabsList>
                 </Tabs>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Input
                         placeholder={
                             trashed
@@ -242,6 +293,61 @@ export function DataTable<
                         onChange={(e) => handleSearch(e.target.value)}
                         className="max-w-sm"
                     />
+
+                    <div className="flex items-center gap-2">
+                        <Label
+                            htmlFor="created-from"
+                            className="text-sm font-normal text-muted-foreground"
+                        >
+                            From
+                        </Label>
+                        <Input
+                            id="created-from"
+                            type="date"
+                            value={createdFromValue}
+                            max={createdToValue || undefined}
+                            onChange={(e) =>
+                                handleDateFilterChange(
+                                    'created_from',
+                                    e.target.value,
+                                )
+                            }
+                            className="w-[150px]"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <Label
+                            htmlFor="created-to"
+                            className="text-sm font-normal text-muted-foreground"
+                        >
+                            To
+                        </Label>
+                        <Input
+                            id="created-to"
+                            type="date"
+                            value={createdToValue}
+                            min={createdFromValue || undefined}
+                            onChange={(e) =>
+                                handleDateFilterChange(
+                                    'created_to',
+                                    e.target.value,
+                                )
+                            }
+                            className="w-[150px]"
+                        />
+                    </div>
+
+                    {hasActiveFilters && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={handleResetFilters}
+                        >
+                            <X className="mr-2 h-4 w-4" />
+                            Reset
+                        </Button>
+                    )}
 
                     <Button
                         variant="outline"
@@ -407,6 +513,8 @@ export function DataTable<
                 perPage={pagination.per_page}
                 total={pagination.total}
                 search={search}
+                createdFrom={createdFrom}
+                createdTo={createdTo}
                 onRowSelectionChange={onRowSelectionChange}
             />
 

@@ -22,6 +22,8 @@ interface Props {
     perPage: number;
     total: number;
     search?: string;
+    createdFrom?: string;
+    createdTo?: string;
     onRowSelectionChange: (selection: Record<string, boolean>) => void;
 }
 
@@ -31,6 +33,8 @@ export function DataTablePagination({
     perPage,
     total,
     search,
+    createdFrom,
+    createdTo,
     onRowSelectionChange,
 }: Props) {
     const visitPage = (page: number) => {
@@ -41,6 +45,8 @@ export function DataTablePagination({
                 page,
                 per_page: perPage,
                 search,
+                created_from: createdFrom,
+                created_to: createdTo,
             },
             {
                 preserveState: true,
@@ -68,6 +74,8 @@ export function DataTablePagination({
                                     per_page: value,
                                     page: 1,
                                     search,
+                                    created_from: createdFrom,
+                                    created_to: createdTo,
                                 },
                                 {
                                     preserveState: true,
