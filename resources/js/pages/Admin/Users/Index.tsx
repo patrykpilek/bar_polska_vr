@@ -18,7 +18,6 @@ import {
 import { useFlash } from '@/hooks/use-flash';
 import AdminLayout from '@/layouts/admin-layout';
 import type { EditingCell } from '@/pages/Admin/Users/editable-cell';
-import { SectionCards } from '@/pages/Admin/Users/section-cards';
 import { dashboard as dashboardIndex } from '@/routes/admin';
 import { index as usersIndex } from '@/routes/admin/users';
 import type { BreadcrumbItem, PaginatedData, User } from '@/types';
@@ -131,8 +130,6 @@ export default function Index({ users, filters }: Props) {
             <div className="flex flex-1 flex-col">
                 <div className="@container/main flex flex-1 flex-col gap-2">
                     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-                        <SectionCards />
-
                         <DataTable
                             columns={columns}
                             data={users.data}
