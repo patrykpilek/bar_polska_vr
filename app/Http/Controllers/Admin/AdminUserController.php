@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Admin\ForceLogoutUser;
+use App\Actions\Admin\GetUserSessions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BulkDestroyUsersRequest;
 use App\Http\Requests\Admin\BulkRestoreUsersRequest;
@@ -127,13 +129,50 @@ class AdminUserController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(User $user): Response
+    public function edit(Request $request, User $user, GetUserSessions $getUserSessions): Response
     {
         $user->loadMax('sessions as last_activity_at', 'last_activity');
 
+        $currentSessionId = $request->session()->getId();
+
         return Inertia::render('Admin/Users/Edit', [
             'user' => $user,
+            'sessions' => Inertia::defer(fn (): array => $getUserSessions($user, $currentSessionId)),
         ]);
+    }
+
+    /**
+     * Revoke a single session belonging to the user.
+     */
+    public function destroySession(Request $request, User $user, string $session): RedirectResponse
+    {
+        if ($session === $request->session()->getId()) {
+            return back()->with('error', 'You cannot revoke your current session.');
+        }
+
+        $user->sessions()->whereKey($session)->delete();
+
+        return back()->with('success', 'Session revoked.');
+    }
+
+    /**
+     * Revoke every session belonging to the user except the administrator's current one.
+     */
+    public function destroyOtherSessions(Request $request, User $user, ForceLogoutUser $forceLogoutUser): RedirectResponse
+    {
+        $count = $forceLogoutUser($user, $request->session()->getId());
+
+        return back()->with('success', "Revoked {$count} other session(s).");
+    }
+
+    /**
+     * Force the user out of every session except the administrator's current one.
+     */
+    public function forceLogout(Request $request, User $user, ForceLogoutUser $forceLogoutUser): RedirectResponse
+    {
+        $count = $forceLogoutUser($user, $request->session()->getId());
+
+        return back()->with('success', "Force logged out user from {$count} session(s).");
     }
 
     /**

@@ -18,6 +18,19 @@ export type Auth = {
     user: User;
 };
 
+export type UserSession = {
+    id: string;
+    ip_address: string | null;
+    user_agent: string | null;
+    device: 'Desktop' | 'Mobile' | 'Tablet' | 'Unknown';
+    browser: string;
+    os: string;
+    location: string;
+    login_at: string | null;
+    last_activity: string;
+    is_current_device: boolean;
+};
+
 export type TwoFactorSetupData = {
     svg: string;
     url: string;

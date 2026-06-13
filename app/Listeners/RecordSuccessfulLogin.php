@@ -17,5 +17,7 @@ class RecordSuccessfulLogin
                 ->forceFill(['last_login_at' => now()])
                 ->saveQuietly()
         );
+
+        session()->put('login_at', now()->getTimestamp());
     }
 }

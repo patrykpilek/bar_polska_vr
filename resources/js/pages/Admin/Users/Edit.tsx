@@ -8,15 +8,17 @@ import { DangerZone } from '@/pages/Admin/Users/edit/danger-zone';
 import { EmailVerificationSection } from '@/pages/Admin/Users/edit/email-verification-section';
 import { ProfileSection } from '@/pages/Admin/Users/edit/profile-section';
 import { SecuritySection } from '@/pages/Admin/Users/edit/security-section';
+import { SessionsSection } from '@/pages/Admin/Users/edit/sessions-section';
 import { dashboard as dashboardIndex } from '@/routes/admin';
 import { edit as usersEdit, index as usersIndex } from '@/routes/admin/users';
-import type { BreadcrumbItem, User } from '@/types';
+import type { BreadcrumbItem, User, UserSession } from '@/types';
 
 interface Props {
     user: User;
+    sessions?: UserSession[];
 }
 
-export default function Edit({ user }: Props) {
+export default function Edit({ user, sessions }: Props) {
     const { auth } = usePage().props;
     const isSelf = auth.user.id === user.id;
     const isTrashed = user.deleted_at !== null;
@@ -53,6 +55,12 @@ export default function Edit({ user }: Props) {
                 />
 
                 <SecuritySection user={user} disabled={isTrashed} />
+
+                <SessionsSection
+                    user={user}
+                    sessions={sessions}
+                    isSelf={isSelf}
+                />
 
                 <AccountInfoSection user={user} />
 

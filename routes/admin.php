@@ -34,4 +34,9 @@ Route::middleware(['auth', 'verified'])
         Route::delete('users/{user}/verify-email', [AdminUserController::class, 'unverifyEmail'])->name('users.unverify-email');
         Route::delete('users/{user}/two-factor', [AdminUserController::class, 'resetTwoFactor'])->name('users.reset-two-factor');
 
+        // Zarządzanie sesjami użytkownika (strona edycji)
+        Route::delete('users/{user}/sessions/{session}', [AdminUserController::class, 'destroySession'])->name('users.sessions.destroy');
+        Route::delete('users/{user}/sessions', [AdminUserController::class, 'destroyOtherSessions'])->name('users.sessions.destroy-others');
+        Route::post('users/{user}/force-logout', [AdminUserController::class, 'forceLogout'])->name('users.force-logout');
+
     });
