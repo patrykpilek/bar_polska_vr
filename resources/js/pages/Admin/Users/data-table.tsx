@@ -55,6 +55,7 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { buildCsv, downloadCsv, formatDateStamp } from '@/lib/export-csv';
+import { CreateUserDialog } from './create-user-dialog';
 import { DataTablePagination } from './data-table-pagination';
 import { showUndoDeleteToast } from './undo-delete-toast';
 
@@ -356,10 +357,13 @@ export function DataTable<
                         </Button>
                     )}
 
+                    <div className="ml-auto">
+                        <CreateUserDialog />
+                    </div>
+
                     <Button
                         variant="outline"
                         size="sm"
-                        className="ml-auto"
                         onClick={handleExportCsv}
                         disabled={totalRowCount === 0}
                     >
