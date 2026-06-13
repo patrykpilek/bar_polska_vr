@@ -10,7 +10,7 @@ import { RowActions } from '@/pages/Admin/Users/row-actions';
 import { SortableHeader } from '@/pages/Admin/Users/sortable-header';
 import type { User } from '@/types';
 
-function getInitials(name: string): string {
+export function getInitials(name: string): string {
     return name
         .split(' ')
         .map((part) => part.charAt(0))
@@ -19,7 +19,7 @@ function getInitials(name: string): string {
         .slice(0, 2);
 }
 
-function getAvatarColor(name: string): string {
+export function getAvatarColor(name: string): string {
     const colors = [
         'bg-red-500',
         'bg-orange-500',
@@ -48,7 +48,6 @@ export function getColumns({
     trashed,
     editingCell,
     onEditingCellChange,
-    onEdit,
     onDelete,
     onRestore,
     onForceDelete,
@@ -62,7 +61,6 @@ export function getColumns({
     trashed: boolean;
     editingCell: EditingCell | null;
     onEditingCellChange: (cell: EditingCell | null) => void;
-    onEdit: (user: User) => void;
     onDelete: (user: User) => void;
     onRestore: (user: User) => void;
     onForceDelete: (user: User) => void;
@@ -370,7 +368,6 @@ export function getColumns({
                 <RowActions
                     user={row.original}
                     trashed={trashed}
-                    onEdit={onEdit}
                     onDelete={onDelete}
                     onRestore={onRestore}
                     onForceDelete={onForceDelete}

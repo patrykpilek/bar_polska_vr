@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { MoreHorizontal, Pencil, Trash2, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -7,12 +8,12 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { edit } from '@/routes/admin/users';
 import type { User } from '@/types';
 
 interface Props {
     user: User;
     trashed: boolean;
-    onEdit: (user: User) => void;
     onDelete: (user: User) => void;
     onRestore: (user: User) => void;
     onForceDelete: (user: User) => void;
@@ -21,7 +22,6 @@ interface Props {
 export function RowActions({
     user,
     trashed,
-    onEdit,
     onDelete,
     onRestore,
     onForceDelete,
@@ -35,6 +35,13 @@ export function RowActions({
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                    <Link href={edit(user.id)}>
+                        <Pencil className="mr-2 h-4 w-4" />
+                        Edit
+                    </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 {trashed ? (
                     <>
                         <DropdownMenuItem onClick={() => onRestore(user)}>
@@ -51,20 +58,13 @@ export function RowActions({
                         </DropdownMenuItem>
                     </>
                 ) : (
-                    <>
-                        <DropdownMenuItem onClick={() => onEdit(user)}>
-                            <Pencil className="mr-2 h-4 w-4" />
-                            Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                            onClick={() => onDelete(user)}
-                            className="text-red-500 focus:text-red-600"
-                        >
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
-                        </DropdownMenuItem>
-                    </>
+                    <DropdownMenuItem
+                        onClick={() => onDelete(user)}
+                        className="text-red-500 focus:text-red-600"
+                    >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete
+                    </DropdownMenuItem>
                 )}
             </DropdownMenuContent>
         </DropdownMenu>

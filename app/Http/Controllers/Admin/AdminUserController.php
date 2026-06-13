@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\BulkRestoreUsersRequest;
 use App\Http\Requests\Admin\BulkVerifyUsersRequest;
 use App\Http\Requests\Admin\IndexUsersRequest;
 use App\Http\Requests\Admin\InlineUpdateUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Inertia\Inertia;
 use Inertia\Response;
+use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 
 class AdminUserController extends Controller
 {
@@ -125,31 +127,61 @@ class AdminUserController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(User $user): Response
     {
-        //
+        $user->loadMax('sessions as last_activity_at', 'last_activity');
+
+        return Inertia::render('Admin/Users/Edit', [
+            'user' => $user,
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
-            'password' => ['nullable', 'string', Rules\Password::defaults()],
-        ]);
-
-        $user->update([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            ...(! empty($validated['password'])
-                ? ['password' => Hash::make($validated['password'])]
-                : []),
-        ]);
+        $user->update($request->validated());
 
         return back()->with('success', 'User updated.');
+    }
+
+    /**
+     * Mark the specified user's email as verified.
+     */
+    public function verifyEmail(User $user): RedirectResponse
+    {
+        if ($user->hasVerifiedEmail()) {
+            return back();
+        }
+
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        return back()->with('success', 'Email verified.');
+    }
+
+    /**
+     * Remove the specified user's email verification.
+     */
+    public function unverifyEmail(User $user): RedirectResponse
+    {
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'You cannot unverify your own email.');
+        }
+
+        $user->forceFill(['email_verified_at' => null])->save();
+
+        return back()->with('success', 'Email verification removed.');
+    }
+
+    /**
+     * Reset the specified user's two-factor authentication.
+     */
+    public function resetTwoFactor(User $user, DisableTwoFactorAuthentication $disableTwoFactorAuthentication): RedirectResponse
+    {
+        $disableTwoFactorAuthentication($user);
+
+        return back()->with('success', 'Two-factor authentication reset.');
     }
 
     // Edycja inline — pojedyncze pole (name lub email)

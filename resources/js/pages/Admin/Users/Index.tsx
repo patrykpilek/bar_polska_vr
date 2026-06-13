@@ -25,7 +25,6 @@ import type { BreadcrumbItem, PaginatedData, User } from '@/types';
 import { getColumns } from './columns';
 import { DataTable } from './data-table';
 import { showUndoDeleteToast } from './undo-delete-toast';
-import { UserFormDialog } from './user-form-dialog';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: dashboardIndex() },
@@ -45,7 +44,6 @@ interface Props {
 }
 
 export default function Index({ users, filters }: Props) {
-    const [editUser, setEditUser] = useState<User | null>(null);
     const [deleteUser, setDeleteUser] = useState<User | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [restoreUser, setRestoreUser] = useState<User | null>(null);
@@ -122,7 +120,6 @@ export default function Index({ users, filters }: Props) {
         trashed: filters.trashed,
         editingCell,
         onEditingCellChange: setEditingCell,
-        onEdit: setEditUser,
         onDelete: setDeleteUser,
         onRestore: setRestoreUser,
         onForceDelete: setForceDeleteUser,
@@ -152,12 +149,6 @@ export default function Index({ users, filters }: Props) {
                     </div>
                 </div>
             </div>
-
-            <UserFormDialog
-                user={editUser}
-                open={!!editUser}
-                onOpenChange={(open) => !open && setEditUser(null)}
-            />
 
             {/* Single delete */}
             <AlertDialog

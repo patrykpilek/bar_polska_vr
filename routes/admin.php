@@ -21,10 +21,17 @@ Route::middleware(['auth', 'verified'])
         Route::post('users/bulk-verify', [AdminUserController::class, 'bulkVerify'])->name('users.bulk-verify');
         Route::patch('users/{user}/inline', [AdminUserController::class, 'inlineUpdate'])->name('users.inline-update');
 
-        Route::resource('users', AdminUserController::class)->except(['show', 'create']);
+        Route::resource('users', AdminUserController::class)
+            ->except(['show', 'create'])
+            ->withTrashed(['edit', 'update']);
 
         // Restore i forceDestroy dla pojedynczego usera
         Route::post('users/{id}/restore', [AdminUserController::class, 'restore'])->name('users.restore');
         Route::delete('users/{id}/force', [AdminUserController::class, 'forceDestroy'])->name('users.force-destroy');
+
+        // Akcje na pojedynczym userze (strona edycji)
+        Route::post('users/{user}/verify-email', [AdminUserController::class, 'verifyEmail'])->name('users.verify-email');
+        Route::delete('users/{user}/verify-email', [AdminUserController::class, 'unverifyEmail'])->name('users.unverify-email');
+        Route::delete('users/{user}/two-factor', [AdminUserController::class, 'resetTwoFactor'])->name('users.reset-two-factor');
 
     });
