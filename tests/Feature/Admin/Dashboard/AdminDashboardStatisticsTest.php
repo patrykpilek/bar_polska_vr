@@ -80,7 +80,7 @@ it('returns zero counts for an empty dataset', function () {
 it('exposes the deferred user statistics on the dashboard', function () {
     $this->freezeTime();
 
-    $admin = User::factory()->create();
+    $admin = User::factory()->admin()->create();
     $this->actingAs($admin);
 
     User::factory()->count(2)->unverified()->create();

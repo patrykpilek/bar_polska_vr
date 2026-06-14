@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    $this->admin = User::factory()->create();
+    $this->admin = User::factory()->admin()->create();
     $this->actingAs($this->admin);
 });
 
@@ -64,6 +64,7 @@ it('updates the user name and email', function () {
     $response = $this->put(route('admin.users.update', $user), [
         'name' => 'Updated Name',
         'email' => 'updated@example.com',
+        'role' => 'user',
     ]);
 
     $response->assertRedirect();
@@ -94,6 +95,7 @@ it('updates a soft-deleted user', function () {
     $response = $this->put(route('admin.users.update', $user), [
         'name' => 'Trashed Update',
         'email' => $user->email,
+        'role' => 'user',
     ]);
 
     $response->assertRedirect();

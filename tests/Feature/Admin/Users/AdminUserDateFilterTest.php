@@ -4,7 +4,7 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    $this->admin = User::factory()->create(['created_at' => '2025-06-01 12:00:00']);
+    $this->admin = User::factory()->admin()->create(['created_at' => '2025-06-01 12:00:00']);
     $this->actingAs($this->admin);
 });
 

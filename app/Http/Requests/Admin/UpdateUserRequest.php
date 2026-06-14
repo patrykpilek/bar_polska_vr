@@ -32,6 +32,7 @@ class UpdateUserRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->route('user')),
             ],
+            'role' => ['required', Rule::exists('roles', 'name')],
         ];
     }
 }

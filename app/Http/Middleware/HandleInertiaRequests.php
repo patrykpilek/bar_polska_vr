@@ -36,8 +36,8 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
 
-        $fullPath = storage_path("app/public/logo/logo_v1.png");
-        $logoURL = file_exists($fullPath) ? asset("storage/logo/logo_v1.png") : 'http://placekitten.com/250/250';
+        $fullPath = storage_path('app/public/logo/logo_v1.png');
+        $logoURL = file_exists($fullPath) ? asset('storage/logo/logo_v1.png') : 'http://placekitten.com/250/250';
 
         return [
             ...parent::share($request),
@@ -45,11 +45,13 @@ class HandleInertiaRequests extends Middleware
             'logoMain' => $logoURL,
             'auth' => [
                 'user' => $request->user(),
+                'roles' => $request->user()?->getRoleNames() ?? [],
+                'permissions' => $request->user()?->getAllPermissions()->pluck('name') ?? [],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
                 'success' => $request->session()->get('success'),
-                'error'   => $request->session()->get('error'),
+                'error' => $request->session()->get('error'),
             ],
         ];
     }

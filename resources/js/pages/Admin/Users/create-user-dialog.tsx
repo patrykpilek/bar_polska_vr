@@ -19,6 +19,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 
 export function CreateUserDialog() {
@@ -28,6 +35,7 @@ export function CreateUserDialog() {
         useForm({
             name: '',
             email: '',
+            role: 'user',
             password: '',
             password_confirmation: '',
             email_verified: false,
@@ -97,6 +105,26 @@ export function CreateUserDialog() {
                             onChange={(e) => setData('email', e.target.value)}
                         />
                         <InputError message={errors.email} />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="create-role">Role</Label>
+                        <Select
+                            value={data.role}
+                            onValueChange={(value) => setData('role', value)}
+                        >
+                            <SelectTrigger id="create-role">
+                                <SelectValue placeholder="Select a role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="admin">Admin</SelectItem>
+                                <SelectItem value="moderator">
+                                    Moderator
+                                </SelectItem>
+                                <SelectItem value="user">User</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <InputError message={errors.role} />
                     </div>
 
                     <div className="grid gap-2">

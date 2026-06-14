@@ -13,15 +13,23 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import type { User } from '@/types';
 import { getAvatarColor, getInitials } from '../columns';
 
 interface Props {
     user: User;
     disabled: boolean;
+    isSelf: boolean;
 }
 
-export function ProfileSection({ user, disabled }: Props) {
+export function ProfileSection({ user, disabled, isSelf }: Props) {
     return (
         <Card>
             <CardHeader>
@@ -79,6 +87,59 @@ export function ProfileSection({ user, disabled }: Props) {
                                     disabled={disabled}
                                 />
                                 <InputError message={errors.email} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="role">Role</Label>
+                                {isSelf ? (
+                                    <>
+                                        <Select
+                                            defaultValue={user.role}
+                                            disabled
+                                        >
+                                            <SelectTrigger id="role">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value={user.role}>
+                                                    <span className="capitalize">
+                                                        {user.role}
+                                                    </span>
+                                                </SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <input
+                                            type="hidden"
+                                            name="role"
+                                            value={user.role}
+                                        />
+                                        <p className="text-sm text-muted-foreground">
+                                            You cannot change your own role.
+                                        </p>
+                                    </>
+                                ) : (
+                                    <Select
+                                        name="role"
+                                        defaultValue={user.role}
+                                        disabled={disabled}
+                                    >
+                                        <SelectTrigger id="role">
+                                            <SelectValue placeholder="Select a role" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="admin">
+                                                Admin
+                                            </SelectItem>
+                                            <SelectItem value="moderator">
+                                                Moderator
+                                            </SelectItem>
+                                            <SelectItem value="user">
+                                                User
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                                <InputError message={errors.role} />
                             </div>
 
                             <div className="flex items-center gap-4">

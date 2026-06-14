@@ -46,7 +46,11 @@ export default function Edit({ user, sessions }: Props) {
                     </Alert>
                 )}
 
-                <ProfileSection user={user} disabled={isTrashed} />
+                <ProfileSection
+                    user={user}
+                    disabled={isTrashed}
+                    isSelf={isSelf}
+                />
 
                 <EmailVerificationSection
                     user={user}

@@ -47,6 +47,14 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user should be assigned the admin role.
+     */
+    public function admin(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->assignRole('admin'));
+    }
+
+    /**
      * Indicate that the model has two-factor authentication configured.
      */
     public function withTwoFactor(): static

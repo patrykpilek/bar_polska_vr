@@ -41,6 +41,7 @@ class AdminUserController extends Controller
             'id',
             'name',
             'email',
+            'role',
             'created_at',
             'updated_at',
             'deleted_at',  // <-- dodaj
@@ -55,6 +56,7 @@ class AdminUserController extends Controller
         }
 
         $users = ($trashed ? User::onlyTrashed() : User::query())  // <-- zmień
+            ->with('roles:id,name')
             ->withMax('sessions as last_activity_at', 'last_activity')
             ->when(
                 $search,
@@ -72,7 +74,18 @@ class AdminUserController extends Controller
                 $createdTo,
                 fn ($query) => $query->where('created_at', '<=', Carbon::parse($createdTo)->endOfDay())
             )
-            ->orderBy($sort, $direction)
+            ->when(
+                $sort === 'role',
+                fn ($query) => $query
+                    ->leftJoin('model_has_roles', function ($join) {
+                        $join->on('users.id', '=', 'model_has_roles.model_id')
+                            ->where('model_has_roles.model_type', '=', User::class);
+                    })
+                    ->leftJoin('roles', 'roles.id', '=', 'model_has_roles.role_id')
+                    ->orderBy('roles.name', $direction)
+                    ->select('users.*'),
+                fn ($query) => $query->orderBy($sort, $direction)
+            )
             ->paginate($perPage)
             ->withQueryString();
 
@@ -121,6 +134,7 @@ class AdminUserController extends Controller
      */
     public function edit(Request $request, User $user, GetUserSessions $getUserSessions): Response
     {
+        $user->load('roles:id,name');
         $user->loadMax('sessions as last_activity_at', 'last_activity');
 
         $currentSessionId = $request->session()->getId();
@@ -170,7 +184,17 @@ class AdminUserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        $user->update($request->validated());
+        $validated = $request->validated();
+
+        $role = $validated['role'];
+        unset($validated['role']);
+
+        if ($user->id === auth()->id() && ! $user->hasRole($role)) {
+            return back()->with('error', 'You cannot change your own role.');
+        }
+
+        $user->update($validated);
+        $user->syncRoles([$role]);
 
         return back()->with('success', 'User updated.');
     }

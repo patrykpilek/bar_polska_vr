@@ -36,6 +36,7 @@ class StoreUserRequest extends FormRequest
                 Rule::unique('users', 'email'),
             ],
             'password' => $this->passwordRules(),
+            'role' => ['sometimes', 'required', Rule::exists('roles', 'name')],
             'email_verified' => ['boolean'],
             'send_password_reset' => ['boolean'],
         ];

@@ -63,6 +63,7 @@ const columnLabels: Record<string, string> = {
     id: 'ID',
     name: 'Name',
     email: 'Email',
+    role: 'Role',
     email_verified_at: 'Email Verified',
     created_at: 'Created',
     updated_at: 'Updated',

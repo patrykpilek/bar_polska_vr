@@ -56,106 +56,91 @@ Zaimplementuj role i uprawnienia używając spatie/laravel-permission:
     - Select z rolą w formularzu tworzenia użytkownika
 
 
+---
+🎮 Część publiczna / zwykły użytkownik
 
-Analyze the existing Admin Users implementation and create a detailed implementation plan.
+Strony marketingowe (dostępne bez logowania)
 
-Context:
+- Strona główna (/) — landing page społeczności VR (sekcje: hero z hasłami, gry, galeria zdjęć ze spotkań „Bigscreen Bar", sekcje promocyjne)
+- Turnieje (/tournament) — strona turniejów
+- Gry (/game) — strona z grami (Among Us, Assetto Corsa, Beat Saber, Bigscreen, Vegas Infinite)
+- Nawigacja: Główna, Turnieje, Spotkania, Gry, Poradniki (responsywna, z menu mobilnym)
+- Dynamiczne ładowanie obrazów ze storage (z fallbackiem)
 
-Project: Bar Polska VR
+Uwierzytelnianie (Laravel Fortify)
 
-Stack:
-- Laravel 13
-- React
-- TypeScript
-- Inertia.js
-- Tailwind CSS
-- shadcn/ui
-- TanStack Table
-- Laravel Wayfinder
+- Rejestracja konta (/register)
+- Logowanie / wylogowanie (/login, /logout)
+- Reset hasła — „zapomniałem hasła" + ustawienie nowego (/forgot-password, /reset-password)
+- Weryfikacja adresu e-mail (link weryfikacyjny + ponowne wysłanie)
+- Potwierdzenie hasła (password confirmation gate dla wrażliwych akcji)
+- Uwierzytelnianie dwuskładnikowe (2FA / TOTP):
+    - włączanie/wyłączanie
+    - kod QR
+    - klucz tajny
+    - kody odzyskiwania (recovery codes) + ich regeneracja
+    - challenge 2FA przy logowaniu
 
-Current state:
+Panel użytkownika (po zalogowaniu)
 
-- Admin Users index page exists.
-- Users are displayed in a DataTable.
-- Server-side pagination implemented.
-- Server-side search implemented.
-- Server-side sorting implemented.
-- Actions dropdown exists.
-- Edit action exists in the table.
+- Dashboard (/dashboard)
+- Ustawienia profilu (/settings/profile) — edycja imienia/e-maila (zmiana e-maila resetuje weryfikację), usunięcie własnego konta
+- Ustawienia bezpieczeństwa (/settings/security) — zmiana hasła, zarządzanie 2FA
+- Wygląd (/settings/appearance) — motyw jasny/ciemny (przełącznik appearance)
 
-Goal:
+  ---
+🛠 Panel administratora (/admin)
 
-Implement a dedicated Admin User Edit page.
+▎ Dostęp chroniony middleware auth + verified.
 
-Requirements:
+Dashboard admina (/admin/dashboard)
 
-1. Clicking Edit in the Users DataTable should navigate to a dedicated page.
+- Statystyki użytkowników (ładowane jako deferred props z animacją):
+    - łączna liczba użytkowników
+    - zweryfikowani / niezweryfikowani
+    - usunięci (soft-deleted)
+    - aktywni w ciągu ostatnich 24h (na podstawie sesji)
 
-2. Create a complete user profile management page.
+Zarządzanie użytkownikami (/admin/users)
 
-3. The page should contain the following sections:
+Zaawansowana tabela danych (data-table) z:
+- Wyszukiwaniem (po imieniu i e-mailu)
+- Sortowaniem (id, imię, e-mail, daty utworzenia/aktualizacji, ostatnie logowanie, ostatnia aktywność, 2FA, weryfikacja)
+- Filtrowaniem po dacie utworzenia (od–do)
+- Paginacją (konfigurowalna liczba na stronę)
+- Przełącznikiem kosza (widok usuniętych użytkowników)
+- Kolumnami: ostatnie logowanie, ostatnia aktywność
 
-Profile
-- Avatar
-- Name
-- Email
+Akcje pojedyncze:
+- Tworzenie użytkownika (modal/dialog)
+- Edycja inline (imię/e-mail bezpośrednio w komórce)
+- Edycja na dedykowanej stronie (/admin/users/{user}/edit)
+- Usunięcie (soft delete) — z toastem „cofnij" (undo)
+- Przywracanie usuniętego
+- Trwałe usunięcie (force delete)
+- Weryfikacja / cofnięcie weryfikacji e-maila
+- Reset 2FA użytkownika
 
-Email Verification
-- Current status
-- Verify Email action
-- Unverify Email action
+Akcje masowe (bulk):
+- Masowe usuwanie (soft delete)
+- Masowe przywracanie
+- Masowe trwałe usuwanie
+- Masowa weryfikacja e-maili
 
-Security
-- Two Factor Authentication status
-- Reset 2FA action
-- Last Login
-- Last Activity
+Strona edycji użytkownika zawiera sekcje:
+- Profil (dane podstawowe)
+- Informacje o koncie
+- Weryfikacja e-maila
+- Bezpieczeństwo
+- Zarządzanie sesjami — lista aktywnych sesji, wygaszanie pojedynczej sesji, wygaszanie wszystkich innych sesji, wymuszenie wylogowania (force logout)
+- Danger zone (usuwanie)
 
-Account Information
-- User ID
-- Created At
-- Updated At
+Zabezpieczenia: admin nie może usunąć/cofnąć weryfikacji własnego konta ani wygasić własnej sesji.
 
-Danger Zone
-- Soft Delete User
-- Restore User
+  ---
+⚙️ Stos technologiczny
 
-4. Use shadcn/ui components only.
+Laravel 13 · PHP 8.5 · Inertia.js v2 · React 19 · TailwindCSS v4 · Fortify (auth) · Wayfinder (typowane route'y) · Pest (testy). Sesje w bazie danych, soft deletes, śledzenie last_login_at / last_activity_at.
 
-5. Use existing project patterns.
-
-6. Follow Laravel Wayfinder conventions.
-
-7. Use FormRequest validation.
-
-8. Use TypeScript strict typing.
-
-9. Use reusable components where appropriate.
-
-10. Avoid introducing unnecessary complexity.
-
-Deliverables:
-
-Create a detailed implementation plan before making any code changes.
-
-The plan should include:
-
-- Backend changes
-- Routes
-- Controllers
-- Form Requests
-- Database considerations
-- Frontend pages
-- Components
-- TypeScript types
-- Validation
-- Security considerations
-- UX considerations
-
-Before creating the plan:
-
-- Inspect the existing Admin Users implementation.
-- Reuse existing patterns already present in the codebase.
-- Identify components that can be shared.
-- Minimize duplication.
-- Suggest improvements if current architecture should be adjusted.
+  ---
+⚠️ Uwaga (potencjalna luka): panel admina jest chroniony tylko przez auth + verified — nie ma sprawdzania roli/uprawnień admina (brak pola is_admin/role w modelu User). Każdy zalogowany i zweryfikowany użytkownik ma obecnie dostęp do całego panelu admina. Chcesz, żebym dodał autoryzację ról?

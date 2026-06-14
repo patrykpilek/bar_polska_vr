@@ -199,6 +199,36 @@ export function getColumns({
             },
         },
         {
+            accessorKey: 'role',
+            header: () => (
+                <SortableHeader
+                    title="Role"
+                    column="role"
+                    currentSort={sort}
+                    currentDirection={direction}
+                    search={search}
+                    perPage={perPage}
+                    createdFrom={createdFrom}
+                    createdTo={createdTo}
+                />
+            ),
+            cell: ({ row }) => {
+                const role = row.original.role;
+                const variant =
+                    role === 'admin'
+                        ? 'destructive'
+                        : role === 'moderator'
+                          ? 'default'
+                          : 'secondary';
+
+                return (
+                    <Badge variant={variant} className="capitalize">
+                        {role}
+                    </Badge>
+                );
+            },
+        },
+        {
             accessorKey: 'email_verified_at',
             header: () => (
                 <SortableHeader

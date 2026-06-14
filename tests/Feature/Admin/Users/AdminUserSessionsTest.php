@@ -17,7 +17,7 @@ beforeEach(function () {
         'ip-api.com/*' => Http::response(['status' => 'success', 'country' => 'Poland']),
     ]);
 
-    $this->admin = User::factory()->create();
+    $this->admin = User::factory()->admin()->create();
     $this->actingAs($this->admin);
 });
 

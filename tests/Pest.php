@@ -1,5 +1,7 @@
 <?php
 
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /*
@@ -14,8 +16,10 @@ use Tests\TestCase;
 */
 
 pest()->extend(TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
+
+pest()->beforeEach(fn () => $this->seed(RolesAndPermissionsSeeder::class))->in('Feature/Admin');
 
 /*
 |--------------------------------------------------------------------------
