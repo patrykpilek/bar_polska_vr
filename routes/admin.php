@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminGameController;
 use App\Http\Controllers\Admin\AdminUserController;
 
 Route::middleware(['auth', 'verified', 'role:admin|moderator'])
@@ -40,6 +41,28 @@ Route::middleware(['auth', 'verified', 'role:admin|moderator'])
             Route::delete('users/{user}/sessions/{session}', [AdminUserController::class, 'destroySession'])->name('users.sessions.destroy');
             Route::delete('users/{user}/sessions', [AdminUserController::class, 'destroyOtherSessions'])->name('users.sessions.destroy-others');
             Route::post('users/{user}/force-logout', [AdminUserController::class, 'forceLogout'])->name('users.force-logout');
+
+        });
+
+        Route::middleware('permission:games.view')->group(function () {
+
+            // Bulk routes PRZED resource
+            Route::patch('games/bulk-approve', [AdminGameController::class, 'bulkApprove'])->name('games.bulk-approve');
+            Route::patch('games/bulk-reject', [AdminGameController::class, 'bulkReject'])->name('games.bulk-reject');
+            Route::delete('games/bulk', [AdminGameController::class, 'bulkDestroy'])->name('games.bulk-destroy');
+            Route::post('games/bulk-restore', [AdminGameController::class, 'bulkRestore'])->name('games.bulk-restore');
+            Route::delete('games/bulk-force', [AdminGameController::class, 'bulkForceDestroy'])->name('games.bulk-force-destroy');
+            Route::patch('games/{game}/inline', [AdminGameController::class, 'inlineUpdate'])->name('games.inline-update');
+            Route::post('games/{game}/approve', [AdminGameController::class, 'approve'])->name('games.approve');
+            Route::post('games/{game}/reject', [AdminGameController::class, 'reject'])->name('games.reject');
+
+            Route::resource('games', AdminGameController::class)
+                ->except(['show', 'create'])
+                ->withTrashed(['edit', 'update']);
+
+            // Restore i forceDestroy dla pojedynczej gry
+            Route::post('games/{id}/restore', [AdminGameController::class, 'restore'])->name('games.restore');
+            Route::delete('games/{id}/force', [AdminGameController::class, 'forceDestroy'])->name('games.force-destroy');
 
         });
 

@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Users} from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { BookOpen, FolderGit2, Gamepad2, LayoutGrid, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,21 +14,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard as dashboardIndex } from '@/routes/admin';
+import { index as gamesIndex } from '@/routes/admin/games';
 import { index as usersIndex } from '@/routes/admin/users';
 import type { NavItem } from '@/types';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboardIndex(),
-        icon: LayoutGrid,
-    },
-    {
-        title: 'Users',
-        href: usersIndex(),
-        icon: Users,
-    },
-];
 
 const footerNavItems: NavItem[] = [
     {
@@ -44,6 +32,34 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AdminSidebar() {
+    const permissions = usePage().props.auth.permissions;
+
+    const mainNavItems: NavItem[] = [
+        {
+            title: 'Dashboard',
+            href: dashboardIndex(),
+            icon: LayoutGrid,
+        },
+        ...(permissions.includes('users.view')
+            ? [
+                  {
+                      title: 'Users',
+                      href: usersIndex(),
+                      icon: Users,
+                  },
+              ]
+            : []),
+        ...(permissions.includes('games.view')
+            ? [
+                  {
+                      title: 'Games',
+                      href: gamesIndex(),
+                      icon: Gamepad2,
+                  },
+              ]
+            : []),
+    ];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
