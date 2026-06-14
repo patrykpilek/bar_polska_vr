@@ -2,17 +2,158 @@
 
 namespace App\Http\Controllers\Pages;
 
+use App\Actions\Games\CreateGame;
+use App\Actions\Games\ToggleGameInterest;
+use App\Enums\GameStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Games\SuggestGameRequest;
+use App\Http\Requests\Games\UpdateGameRequest;
+use App\Models\Game;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
-use Laravel\Fortify\Features;
+use Inertia\Response;
 
 class GameController extends Controller
 {
-    public function index(Request $request)
+    /**
+     * Display a listing of approved games.
+     */
+    public function index(Request $request): Response
     {
-        return Inertia::render('Game' , [
-            'canRegister' => Features::enabled(Features::registration()),
+        $search = $request->string('search');
+
+        $games = Game::query()
+            ->approved()
+            ->with('media')
+            ->withCount('interestedUsers')
+            ->when(
+                $search,
+                fn ($query) => $query->where('name', 'like', "%{$search}%")
+            )
+            ->orderByDesc('created_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        return Inertia::render('Games/Index', [
+            'games' => $games,
+            'filters' => [
+                'search' => $search,
+            ],
         ]);
+    }
+
+    /**
+     * Display the specified game.
+     */
+    public function show(Request $request, Game $game): Response
+    {
+        $canView = $game->status === GameStatus::Approved
+            || ($request->user()?->can('view', $game) ?? false);
+
+        abort_unless($canView, 404);
+
+        $game->load(['media', 'creator:id,name']);
+        $game->loadCount('interestedUsers');
+
+        $isInterested = $request->user() !== null
+            && $game->interestedUsers()->whereKey($request->user()->id)->exists();
+
+        return Inertia::render('Games/Show', [
+            'game' => $game,
+            'gallery' => $game->getMedia('gallery')->map(fn ($media): array => [
+                'id' => $media->id,
+                'url' => $media->getUrl('web'),
+                'thumb_url' => $media->getUrl('thumb'),
+            ])->values(),
+            'interestedUsers' => $game->interestedUsers()
+                ->take(20)
+                ->get(['users.id', 'users.name']),
+            'isInterested' => $isInterested,
+        ]);
+    }
+
+    /**
+     * Show the form for suggesting a new game.
+     */
+    public function suggest(): Response
+    {
+        return Inertia::render('Games/Suggest');
+    }
+
+    /**
+     * Store a game suggestion (pending review).
+     */
+    public function store(SuggestGameRequest $request, CreateGame $createGame): RedirectResponse
+    {
+        $createGame($request->validated(), $request->user(), GameStatus::Pending);
+
+        return redirect()->route('games.index')
+            ->with('success', 'Thanks! Your game suggestion has been submitted for review.');
+    }
+
+    /**
+     * Show the form for editing the user's own pending suggestion.
+     */
+    public function edit(Game $game): Response
+    {
+        Gate::authorize('update', $game);
+
+        $game->load('media');
+
+        return Inertia::render('Games/Edit', [
+            'game' => $game,
+        ]);
+    }
+
+    /**
+     * Update the user's own pending suggestion.
+     */
+    public function update(UpdateGameRequest $request, Game $game): RedirectResponse
+    {
+        $validated = $request->validated();
+
+        $game->update([
+            'name' => $validated['name'],
+            'short_description' => $validated['short_description'] ?? null,
+            'full_description' => $validated['full_description'] ?? null,
+            'video_links' => array_values($validated['video_links'] ?? []),
+        ]);
+
+        if (! empty($validated['cover'])) {
+            $game->addMedia($validated['cover'])->toMediaCollection('cover');
+        }
+
+        foreach ($validated['gallery'] ?? [] as $image) {
+            $game->addMedia($image)->toMediaCollection('gallery');
+        }
+
+        return redirect()->route('games.show', $game)->with('success', 'Game updated.');
+    }
+
+    /**
+     * Delete the user's own pending suggestion.
+     */
+    public function destroy(Game $game): RedirectResponse
+    {
+        Gate::authorize('delete', $game);
+
+        $game->delete();
+
+        return redirect()->route('games.index')
+            ->with('success', 'Your game suggestion has been removed.');
+    }
+
+    /**
+     * Toggle the authenticated user's interest in a game.
+     */
+    public function toggleInterest(Request $request, Game $game, ToggleGameInterest $toggleGameInterest): RedirectResponse
+    {
+        abort_unless($game->status === GameStatus::Approved, 404);
+
+        $toggleGameInterest($game, $request->user());
+
+        return back();
     }
 }

@@ -1,0 +1,35 @@
+export type GameStatus = 'pending' | 'approved' | 'rejected';
+
+export type GameMedia = {
+    id: number;
+    url: string;
+    thumb_url: string | null;
+    sort_order?: number;
+};
+
+export type GameUserSummary = {
+    id: number;
+    name: string;
+};
+
+export type Game = {
+    id: number;
+    name: string;
+    slug: string;
+    short_description: string | null;
+    full_description: string | null;
+    cover_url: string | null;
+    cover_thumb_url: string | null;
+    video_ids: string[];
+    video_links: string[] | null;
+    status: GameStatus;
+    interested_users_count?: number;
+    is_interested?: boolean;
+    creator?: GameUserSummary | null;
+    approver?: GameUserSummary | null;
+    approved_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    [key: string]: unknown;
+};

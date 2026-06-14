@@ -21,5 +21,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin',
             'email' => 'admin@barpolskavr.com',
         ])->assignRole('admin');
+
+        $this->call(GameSeeder::class);
     }
 }
