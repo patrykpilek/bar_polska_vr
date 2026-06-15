@@ -6,10 +6,13 @@ import { login } from '@/routes';
 import type { Game, GameMembership } from '@/types';
 
 const primaryClasses =
-    'inline-flex shrink-0 items-center justify-center rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60';
+    'inline-flex w-full shrink-0 items-center justify-center rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:w-auto';
 
 const statusClasses =
-    'inline-flex shrink-0 items-center justify-center rounded-md bg-gray-800 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/10';
+    'inline-flex items-center justify-center rounded-md bg-gray-800 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/10';
+
+const wrapperClasses =
+    'flex w-full shrink-0 flex-col items-stretch gap-2 sm:w-auto sm:items-end';
 
 export function JoinCommunityButton({
     game,
@@ -33,7 +36,7 @@ export function JoinCommunityButton({
 
     if (state === 'pending') {
         return (
-            <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+            <div className={wrapperClasses}>
                 <span className={statusClasses}>
                     <Clock className="mr-2 size-4" />
                     Oczekuje na akceptację
@@ -52,7 +55,7 @@ export function JoinCommunityButton({
 
     if (state === 'member') {
         return (
-            <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+            <div className={wrapperClasses}>
                 <span className={statusClasses}>
                     <Check className="mr-2 size-4" />
                     Jesteś członkiem

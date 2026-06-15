@@ -43,7 +43,8 @@ export function MeetingCard({ meeting }: { meeting: GameMeeting }) {
                             href={meeting.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 text-indigo-400 hover:text-indigo-300"
+                            aria-label={`Dołącz do spotkania: ${meeting.title}`}
+                            className="flex items-center gap-1.5 text-indigo-400 hover:text-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
                         >
                             <ExternalLink className="size-4" />
                             Dołącz

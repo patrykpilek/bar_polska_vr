@@ -1,11 +1,19 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
     Tabs,
     TabsContent,
     TabsList,
     TabsTrigger,
 } from '@/components/ui/tabs';
+import { useIsMobile } from '@/hooks/use-mobile';
 import type {
     Game,
     GameGuide,
@@ -20,19 +28,19 @@ import { MeetingsTab } from './tabs/meetings-tab';
 import { MembersTab } from './tabs/members-tab';
 import { VideosTab } from './tabs/videos-tab';
 
-const TAB_VALUES = [
-    'description',
-    'meetings',
-    'gallery',
-    'videos',
-    'members',
-    'guides',
+const TABS = [
+    { value: 'description', label: 'Opis' },
+    { value: 'meetings', label: 'Spotkania' },
+    { value: 'gallery', label: 'Galeria' },
+    { value: 'videos', label: 'Filmy' },
+    { value: 'members', label: 'Członkowie' },
+    { value: 'guides', label: 'Poradniki' },
 ] as const;
 
-type TabValue = (typeof TAB_VALUES)[number];
+type TabValue = (typeof TABS)[number]['value'];
 
 function isTabValue(value: string): value is TabValue {
-    return (TAB_VALUES as readonly string[]).includes(value);
+    return TABS.some((tab) => tab.value === value);
 }
 
 export function GameTabs({
@@ -49,6 +57,7 @@ export function GameTabs({
     guides?: GameGuide[];
 }) {
     const page = usePage();
+    const isMobile = useIsMobile();
     const queryTab =
         new URLSearchParams(page.url.split('?')[1] ?? '').get('tab') ?? '';
     const [tab, setTab] = useState<TabValue>(
@@ -69,16 +78,33 @@ export function GameTabs({
 
     return (
         <Tabs value={tab} onValueChange={handleChange} className="gap-6">
-            <div className="overflow-x-auto">
-                <TabsList variant="line">
-                    <TabsTrigger value="description">Opis</TabsTrigger>
-                    <TabsTrigger value="meetings">Spotkania</TabsTrigger>
-                    <TabsTrigger value="gallery">Galeria</TabsTrigger>
-                    <TabsTrigger value="videos">Filmy</TabsTrigger>
-                    <TabsTrigger value="members">Członkowie</TabsTrigger>
-                    <TabsTrigger value="guides">Poradniki</TabsTrigger>
-                </TabsList>
-            </div>
+            {isMobile ? (
+                <Select value={tab} onValueChange={handleChange}>
+                    <SelectTrigger
+                        className="w-full"
+                        aria-label="Wybierz zakładkę"
+                    >
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {TABS.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                                {item.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            ) : (
+                <div className="overflow-x-auto">
+                    <TabsList variant="line">
+                        {TABS.map((item) => (
+                            <TabsTrigger key={item.value} value={item.value}>
+                                {item.label}
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                </div>
+            )}
 
             <TabsContent value="description">
                 <DescriptionTab game={game} />
