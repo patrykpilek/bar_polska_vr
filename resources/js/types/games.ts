@@ -30,6 +30,15 @@ export type GameMeeting = {
     capacity: number | null;
 };
 
+export type GameGuide = {
+    id: number;
+    title: string;
+    slug: string;
+    excerpt: string | null;
+    author: GameUserSummary | null;
+    published_at: string | null;
+};
+
 export type Game = {
     id: number;
     name: string;

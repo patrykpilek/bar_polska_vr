@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Games\SuggestGameRequest;
 use App\Http\Requests\Games\UpdateGameRequest;
 use App\Models\Game;
+use App\Models\GameGuide;
 use App\Models\GameMeeting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -97,6 +98,22 @@ class GameController extends Controller
                     'location' => $meeting->location,
                     'url' => $meeting->url,
                     'capacity' => $meeting->capacity,
+                ])
+                ->values()),
+            'guides' => Inertia::defer(fn () => $game->guides()
+                ->published()
+                ->with('author:id,name')
+                ->get()
+                ->map(fn (GameGuide $guide): array => [
+                    'id' => $guide->id,
+                    'title' => $guide->title,
+                    'slug' => $guide->slug,
+                    'excerpt' => $guide->excerpt,
+                    'author' => $guide->author === null ? null : [
+                        'id' => $guide->author->id,
+                        'name' => $guide->author->name,
+                    ],
+                    'published_at' => $guide->published_at?->toIso8601String(),
                 ])
                 ->values()),
         ]);

@@ -24,5 +24,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(GameSeeder::class);
         $this->call(GameMeetingSeeder::class);
+        $this->call(GameGuideSeeder::class);
     }
 }

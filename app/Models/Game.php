@@ -116,6 +116,16 @@ class Game extends Model implements HasMedia
     }
 
     /**
+     * Get the community guides written for the game.
+     *
+     * @return HasMany<GameGuide, $this>
+     */
+    public function guides(): HasMany
+    {
+        return $this->hasMany(GameGuide::class);
+    }
+
+    /**
      * Scope a query to only approved games.
      *
      * @param  Builder<Game>  $query
