@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\GameStatus;
+use App\Enums\MembershipStatus;
 use Database\Factories\GameFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
@@ -70,6 +72,37 @@ class Game extends Model implements HasMedia
     public function interestedUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    /**
+     * Get the membership records for the game.
+     *
+     * @return HasMany<GameMembership, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(GameMembership::class);
+    }
+
+    /**
+     * Get the users who are approved members of the game's community.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'game_memberships')
+            ->wherePivot('status', MembershipStatus::Approved->value)
+            ->withPivot(['status', 'approved_at'])
+            ->withTimestamps();
+    }
+
+    /**
+     * Get the current membership record for the given user, if any.
+     */
+    public function membershipFor(User $user): ?GameMembership
+    {
+        return $this->memberships()->where('user_id', $user->id)->first();
     }
 
     /**

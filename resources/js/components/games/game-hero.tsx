@@ -1,22 +1,15 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { Check, Heart, ImageOff, Users } from 'lucide-react';
-import { toggleInterest } from '@/actions/App/Http/Controllers/Pages/GameController';
-import { login } from '@/routes';
-import type { Game } from '@/types';
+import { ImageOff, Users } from 'lucide-react';
+import { JoinCommunityButton } from '@/components/games/join-community-button';
+import type { Game, GameMembership } from '@/types';
 
 export function GameHero({
     game,
-    isInterested,
+    membership,
 }: {
     game: Game;
-    isInterested: boolean;
+    membership: GameMembership;
 }) {
-    const { auth } = usePage().props;
-    const memberCount = game.interested_users_count ?? 0;
-
-    function handleToggle() {
-        router.post(toggleInterest(game.slug), {}, { preserveScroll: true });
-    }
+    const memberCount = game.members_count ?? 0;
 
     return (
         <div className="flex flex-col gap-8">
@@ -48,34 +41,7 @@ export function GameHero({
                     </div>
                 </div>
 
-                {auth.user ? (
-                    isInterested ? (
-                        <button
-                            type="button"
-                            onClick={handleToggle}
-                            className="inline-flex shrink-0 items-center rounded-md bg-gray-800 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/10 hover:bg-gray-700"
-                        >
-                            <Check className="mr-2 size-4" />
-                            Jesteś członkiem
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={handleToggle}
-                            className="inline-flex shrink-0 items-center rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-                        >
-                            <Heart className="mr-2 size-4" />
-                            Dołącz do społeczności
-                        </button>
-                    )
-                ) : (
-                    <Link
-                        href={login()}
-                        className="inline-flex shrink-0 items-center rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-                    >
-                        Zaloguj się, aby dołączyć
-                    </Link>
-                )}
+                <JoinCommunityButton game={game} membership={membership} />
             </div>
         </div>
     );

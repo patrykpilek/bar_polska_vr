@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Pages;
 use App\Actions\Games\CreateGame;
 use App\Actions\Games\ToggleGameInterest;
 use App\Enums\GameStatus;
+use App\Enums\MembershipStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Games\SuggestGameRequest;
 use App\Http\Requests\Games\UpdateGameRequest;
 use App\Models\Game;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -55,10 +57,10 @@ class GameController extends Controller
         abort_unless($canView, 404);
 
         $game->load(['media', 'creator:id,name']);
-        $game->loadCount('interestedUsers');
+        $game->loadCount('members');
 
-        $isInterested = $request->user() !== null
-            && $game->interestedUsers()->whereKey($request->user()->id)->exists();
+        $user = $request->user();
+        $membership = $user !== null ? $game->membershipFor($user) : null;
 
         return Inertia::render('Games/Show', [
             'game' => $game,
@@ -67,10 +69,22 @@ class GameController extends Controller
                 'url' => $media->getUrl('web'),
                 'thumb_url' => $media->getUrl('thumb'),
             ])->values(),
-            'interestedUsers' => $game->interestedUsers()
-                ->take(20)
-                ->get(['users.id', 'users.name']),
-            'isInterested' => $isInterested,
+            'membership' => [
+                'status' => match (true) {
+                    $membership === null => 'none',
+                    $membership->status === MembershipStatus::Approved => 'member',
+                    default => 'pending',
+                },
+            ],
+            'members' => Inertia::defer(fn () => $game->members()
+                ->orderBy('name')
+                ->take(24)
+                ->get(['users.id', 'users.name'])
+                ->map(fn (User $member): array => [
+                    'id' => $member->id,
+                    'name' => $member->name,
+                ])
+                ->values()),
         ]);
     }
 

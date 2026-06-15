@@ -1,17 +1,33 @@
+import { Deferred } from '@inertiajs/react';
 import {
     Avatar,
     AvatarFallback,
     AvatarGroup,
     AvatarGroupCount,
 } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useInitials } from '@/hooks/use-initials';
-import type { GameUserSummary } from '@/types';
+import type { GameMember } from '@/types';
 
 export function MembersTab({
     members,
     count,
 }: {
-    members: GameUserSummary[];
+    members?: GameMember[];
+    count: number;
+}) {
+    return (
+        <Deferred data="members" fallback={<MembersSkeleton />}>
+            <MembersList members={members ?? []} count={count} />
+        </Deferred>
+    );
+}
+
+function MembersList({
+    members,
+    count,
+}: {
+    members: GameMember[];
     count: number;
 }) {
     const getInitials = useInitials();
@@ -64,6 +80,19 @@ export function MembersTab({
                     </li>
                 ))}
             </ul>
+        </div>
+    );
+}
+
+function MembersSkeleton() {
+    return (
+        <div className="space-y-6">
+            <Skeleton className="h-10 w-48" />
+            <div className="grid gap-2 sm:grid-cols-2">
+                {Array.from({ length: 4 }).map((_, index) => (
+                    <Skeleton key={index} className="h-12 w-full rounded-lg" />
+                ))}
+            </div>
         </div>
     );
 }

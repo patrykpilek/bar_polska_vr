@@ -60,4 +60,12 @@ class GamePolicy
 
         return $user->id === $game->created_by && $game->status === GameStatus::Pending;
     }
+
+    /**
+     * Determine whether the user can approve community membership requests.
+     */
+    public function approveMembership(User $user, Game $game): bool
+    {
+        return $user->can('games.update');
+    }
 }

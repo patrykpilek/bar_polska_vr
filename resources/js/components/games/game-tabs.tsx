@@ -6,7 +6,7 @@ import {
     TabsList,
     TabsTrigger,
 } from '@/components/ui/tabs';
-import type { Game, GameMedia, GameUserSummary } from '@/types';
+import type { Game, GameMedia, GameMember } from '@/types';
 import { DescriptionTab } from './tabs/description-tab';
 import { GalleryTab } from './tabs/gallery-tab';
 import { GuidesTab } from './tabs/guides-tab';
@@ -36,7 +36,7 @@ export function GameTabs({
 }: {
     game: Game;
     gallery: GameMedia[];
-    members: GameUserSummary[];
+    members?: GameMember[];
 }) {
     const page = usePage();
     const queryTab =
@@ -85,7 +85,7 @@ export function GameTabs({
             <TabsContent value="members">
                 <MembersTab
                     members={members}
-                    count={game.interested_users_count ?? members.length}
+                    count={game.members_count ?? 0}
                 />
             </TabsContent>
             <TabsContent value="guides">

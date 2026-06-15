@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Pages\GameController;
+use App\Http\Controllers\Pages\GameMembershipController;
 use App\Http\Controllers\Pages\HomeController;
 use App\Http\Controllers\Pages\TournamentController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('games/{game:slug}', [GameController::class, 'update'])->name('games.update');
     Route::delete('games/{game:slug}', [GameController::class, 'destroy'])->name('games.destroy');
     Route::post('games/{game:slug}/interest', [GameController::class, 'toggleInterest'])->name('games.interest');
+    Route::post('games/{game:slug}/membership', [GameMembershipController::class, 'store'])->name('games.membership.store');
+    Route::delete('games/{game:slug}/membership', [GameMembershipController::class, 'destroy'])->name('games.membership.destroy');
 });
 
 Route::get('games/{game:slug}', [GameController::class, 'show'])->name('games.show');

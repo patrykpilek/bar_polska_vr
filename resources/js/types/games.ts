@@ -12,6 +12,14 @@ export type GameUserSummary = {
     name: string;
 };
 
+export type MembershipStatus = 'none' | 'pending' | 'member';
+
+export type GameMembership = {
+    status: MembershipStatus;
+};
+
+export type GameMember = GameUserSummary;
+
 export type Game = {
     id: number;
     name: string;
@@ -24,6 +32,7 @@ export type Game = {
     video_links: string[] | null;
     status: GameStatus;
     interested_users_count?: number;
+    members_count?: number;
     is_interested?: boolean;
     creator?: GameUserSummary | null;
     approver?: GameUserSummary | null;
