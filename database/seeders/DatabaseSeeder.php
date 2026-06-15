@@ -23,5 +23,6 @@ class DatabaseSeeder extends Seeder
         ])->assignRole('admin');
 
         $this->call(GameSeeder::class);
+        $this->call(GameMeetingSeeder::class);
     }
 }

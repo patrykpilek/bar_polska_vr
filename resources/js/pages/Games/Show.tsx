@@ -2,16 +2,29 @@ import { GameHero } from '@/components/games/game-hero';
 import { GameTabs } from '@/components/games/game-tabs';
 import { useFlash } from '@/hooks/use-flash';
 import PublicLayout from '@/layouts/public-layout';
-import type { Game, GameMedia, GameMember, GameMembership } from '@/types';
+import type {
+    Game,
+    GameMedia,
+    GameMeeting,
+    GameMember,
+    GameMembership,
+} from '@/types';
 
 interface Props {
     game: Game;
     gallery: GameMedia[];
     membership: GameMembership;
     members?: GameMember[];
+    meetings?: GameMeeting[];
 }
 
-export default function Show({ game, gallery, membership, members }: Props) {
+export default function Show({
+    game,
+    gallery,
+    membership,
+    members,
+    meetings,
+}: Props) {
     useFlash();
 
     return (
@@ -23,6 +36,7 @@ export default function Show({ game, gallery, membership, members }: Props) {
                         game={game}
                         gallery={gallery}
                         members={members}
+                        meetings={meetings}
                     />
                 </div>
             </div>

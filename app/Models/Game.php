@@ -106,6 +106,16 @@ class Game extends Model implements HasMedia
     }
 
     /**
+     * Get the meetings scheduled for the game.
+     *
+     * @return HasMany<GameMeeting, $this>
+     */
+    public function meetings(): HasMany
+    {
+        return $this->hasMany(GameMeeting::class);
+    }
+
+    /**
      * Scope a query to only approved games.
      *
      * @param  Builder<Game>  $query
