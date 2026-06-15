@@ -2,12 +2,15 @@
 
 namespace App\Actions\Games;
 
+use App\Enums\MembershipEventType;
 use App\Enums\MembershipStatus;
 use App\Models\GameMembership;
 use App\Models\User;
 
 class ApproveGameMembership
 {
+    public function __construct(private RecordMembershipEvent $recordEvent) {}
+
     /**
      * Approve a pending membership request.
      */
@@ -18,6 +21,8 @@ class ApproveGameMembership
             'approved_at' => now(),
             'approved_by' => $approver->id,
         ]);
+
+        ($this->recordEvent)($membership->game, $membership->user, MembershipEventType::Approved, $approver);
 
         return $membership;
     }

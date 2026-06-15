@@ -1,8 +1,10 @@
 <?php
 
+use App\Enums\MembershipEventType;
 use App\Enums\MembershipStatus;
 use App\Models\Game;
 use App\Models\GameMembership;
+use App\Models\GameMembershipEvent;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -64,6 +66,12 @@ it('lets a user leave or cancel their membership', function () {
         ->assertRedirect();
 
     expect($game->memberships()->count())->toBe(0);
+
+    expect(GameMembershipEvent::query()
+        ->where('game_id', $game->id)
+        ->where('user_id', $user->id)
+        ->where('type', MembershipEventType::Left)
+        ->exists())->toBeTrue();
 });
 
 it('reports the membership status on the show page', function () {

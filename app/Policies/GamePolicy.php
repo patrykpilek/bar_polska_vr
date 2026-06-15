@@ -62,9 +62,9 @@ class GamePolicy
     }
 
     /**
-     * Determine whether the user can approve community membership requests.
+     * Determine whether the user can manage the game's community memberships.
      */
-    public function approveMembership(User $user, Game $game): bool
+    public function manageMemberships(User $user, Game $game): bool
     {
         return $user->can('games.update');
     }

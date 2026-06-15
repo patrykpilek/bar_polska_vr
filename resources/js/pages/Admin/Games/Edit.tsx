@@ -1,4 +1,4 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Deferred, Head, router, useForm } from '@inertiajs/react';
 import { Check, X } from 'lucide-react';
 import {
     approve,
@@ -20,15 +20,26 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useFlash } from '@/hooks/use-flash';
 import AdminLayout from '@/layouts/admin-layout';
 import { dashboard as dashboardIndex } from '@/routes/admin';
 import { index as gamesIndex } from '@/routes/admin/games';
-import type { BreadcrumbItem, Game } from '@/types';
+import type {
+    BreadcrumbItem,
+    Game,
+    GameMemberDetail,
+    PendingMembership,
+} from '@/types';
+import { Members } from './community/members';
+import { PendingRequests } from './community/pending-requests';
 
 interface Props {
     game: Game;
+    pendingMemberships?: PendingMembership[];
+    members?: GameMemberDetail[];
 }
 
 type EditFormData = {
@@ -41,7 +52,7 @@ type EditFormData = {
     gallery: File[];
 };
 
-export default function Edit({ game }: Props) {
+export default function Edit({ game, pendingMemberships, members }: Props) {
     useFlash();
 
     const breadcrumbs: BreadcrumbItem[] = [
@@ -100,167 +111,234 @@ export default function Edit({ game }: Props) {
         <AdminLayout breadcrumbs={breadcrumbs}>
             <Head title={`Edit ${game.name}`} />
 
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
-                {/* Approval */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-3">
-                            Approval status
-                            <GameStatusBadge status={game.status} />
-                        </CardTitle>
-                        <CardDescription>
-                            {game.approver
-                                ? `Approved by ${game.approver.name}`
-                                : 'Approved games require a cover image.'}
-                            {game.approved_at && (
-                                <>
-                                    {' · '}
-                                    <RelativeDate value={game.approved_at} />
-                                </>
-                            )}
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex gap-2">
-                        {game.status !== 'approved' && (
-                            <Button onClick={handleApprove}>
-                                <Check className="mr-2 h-4 w-4" />
-                                Approve
-                            </Button>
-                        )}
-                        {game.status !== 'rejected' && (
-                            <Button variant="outline" onClick={handleReject}>
-                                <X className="mr-2 h-4 w-4" />
-                                Reject
-                            </Button>
-                        )}
-                    </CardContent>
-                </Card>
+            <Tabs
+                defaultValue="details"
+                className="mx-auto w-full max-w-3xl gap-6 p-4 md:p-6"
+            >
+                <TabsList variant="line">
+                    <TabsTrigger value="details">Details</TabsTrigger>
+                    <TabsTrigger value="community">Community</TabsTrigger>
+                </TabsList>
 
-                {/* Details + media */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Game details</CardTitle>
-                        <CardDescription>
-                            Update the game information, media and videos.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={handleSubmit} className="grid gap-4">
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
-                                <Input
-                                    id="name"
-                                    value={form.data.name}
-                                    onChange={(e) =>
-                                        form.setData('name', e.target.value)
-                                    }
-                                />
-                                <InputError message={form.errors.name} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="short">Short description</Label>
-                                <Input
-                                    id="short"
-                                    value={form.data.short_description}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'short_description',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                                <InputError
-                                    message={form.errors.short_description}
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="full">
-                                    Full description (Markdown)
-                                </Label>
-                                <Textarea
-                                    id="full"
-                                    rows={6}
-                                    value={form.data.full_description}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'full_description',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                                <InputError
-                                    message={form.errors.full_description}
-                                />
-                            </div>
-
-                            <MediaUploader
-                                id="cover"
-                                label="Cover image"
-                                multiple={false}
-                                existingPreviewUrl={game.cover_url}
-                                value={form.data.cover ? [form.data.cover] : []}
-                                onChange={(files) =>
-                                    form.setData('cover', files[0] ?? null)
-                                }
-                            />
-                            <InputError message={form.errors.cover} />
-
-                            <MediaUploader
-                                id="gallery"
-                                label="Add gallery images"
-                                multiple
-                                value={form.data.gallery}
-                                onChange={(files) =>
-                                    form.setData('gallery', files)
-                                }
-                            />
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="videos">
-                                    YouTube links (one per line)
-                                </Label>
-                                <Textarea
-                                    id="videos"
-                                    rows={3}
-                                    value={form.data.videos}
-                                    onChange={(e) =>
-                                        form.setData('videos', e.target.value)
-                                    }
-                                />
-                                <InputError message={videoError} />
-                            </div>
-
-                            <div>
-                                <Button
-                                    type="submit"
-                                    disabled={form.processing}
-                                >
-                                    {form.processing ? 'Saving…' : 'Save'}
+                <TabsContent value="details" className="flex flex-col gap-6">
+                    {/* Approval */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-3">
+                                Approval status
+                                <GameStatusBadge status={game.status} />
+                            </CardTitle>
+                            <CardDescription>
+                                {game.approver
+                                    ? `Approved by ${game.approver.name}`
+                                    : 'Approved games require a cover image.'}
+                                {game.approved_at && (
+                                    <>
+                                        {' · '}
+                                        <RelativeDate
+                                            value={game.approved_at}
+                                        />
+                                    </>
+                                )}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex gap-2">
+                            {game.status !== 'approved' && (
+                                <Button onClick={handleApprove}>
+                                    <Check className="mr-2 h-4 w-4" />
+                                    Approve
                                 </Button>
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                            )}
+                            {game.status !== 'rejected' && (
+                                <Button
+                                    variant="outline"
+                                    onClick={handleReject}
+                                >
+                                    <X className="mr-2 h-4 w-4" />
+                                    Reject
+                                </Button>
+                            )}
+                        </CardContent>
+                    </Card>
 
-                {/* Danger zone */}
-                <Card className="border-destructive/40">
-                    <CardHeader>
-                        <CardTitle className="text-destructive">
-                            Danger zone
-                        </CardTitle>
-                        <CardDescription>
-                            Move this game to trash. It can be restored later.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Button variant="destructive" onClick={handleDelete}>
-                            Move to trash
-                        </Button>
-                    </CardContent>
-                </Card>
-            </div>
+                    {/* Details + media */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Game details</CardTitle>
+                            <CardDescription>
+                                Update the game information, media and videos.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <form
+                                onSubmit={handleSubmit}
+                                className="grid gap-4"
+                            >
+                                <div className="grid gap-2">
+                                    <Label htmlFor="name">Name</Label>
+                                    <Input
+                                        id="name"
+                                        value={form.data.name}
+                                        onChange={(e) =>
+                                            form.setData('name', e.target.value)
+                                        }
+                                    />
+                                    <InputError message={form.errors.name} />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="short">
+                                        Short description
+                                    </Label>
+                                    <Input
+                                        id="short"
+                                        value={form.data.short_description}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'short_description',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                    <InputError
+                                        message={form.errors.short_description}
+                                    />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="full">
+                                        Full description (Markdown)
+                                    </Label>
+                                    <Textarea
+                                        id="full"
+                                        rows={6}
+                                        value={form.data.full_description}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'full_description',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                    <InputError
+                                        message={form.errors.full_description}
+                                    />
+                                </div>
+
+                                <MediaUploader
+                                    id="cover"
+                                    label="Cover image"
+                                    multiple={false}
+                                    existingPreviewUrl={game.cover_url}
+                                    value={
+                                        form.data.cover ? [form.data.cover] : []
+                                    }
+                                    onChange={(files) =>
+                                        form.setData('cover', files[0] ?? null)
+                                    }
+                                />
+                                <InputError message={form.errors.cover} />
+
+                                <MediaUploader
+                                    id="gallery"
+                                    label="Add gallery images"
+                                    multiple
+                                    value={form.data.gallery}
+                                    onChange={(files) =>
+                                        form.setData('gallery', files)
+                                    }
+                                />
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="videos">
+                                        YouTube links (one per line)
+                                    </Label>
+                                    <Textarea
+                                        id="videos"
+                                        rows={3}
+                                        value={form.data.videos}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'videos',
+                                                e.target.value,
+                                            )
+                                        }
+                                    />
+                                    <InputError message={videoError} />
+                                </div>
+
+                                <div>
+                                    <Button
+                                        type="submit"
+                                        disabled={form.processing}
+                                    >
+                                        {form.processing ? 'Saving…' : 'Save'}
+                                    </Button>
+                                </div>
+                            </form>
+                        </CardContent>
+                    </Card>
+
+                    {/* Danger zone */}
+                    <Card className="border-destructive/40">
+                        <CardHeader>
+                            <CardTitle className="text-destructive">
+                                Danger zone
+                            </CardTitle>
+                            <CardDescription>
+                                Move this game to trash. It can be restored
+                                later.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Button
+                                variant="destructive"
+                                onClick={handleDelete}
+                            >
+                                Move to trash
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+
+                <TabsContent value="community" className="flex flex-col gap-6">
+                    <Deferred
+                        data="pendingMemberships"
+                        fallback={<CommunitySkeleton />}
+                    >
+                        <PendingRequests
+                            game={game}
+                            pendingMemberships={pendingMemberships ?? []}
+                        />
+                    </Deferred>
+
+                    <Deferred data="members" fallback={<CommunitySkeleton />}>
+                        <Members game={game} members={members ?? []} />
+                    </Deferred>
+                </TabsContent>
+            </Tabs>
         </AdminLayout>
+    );
+}
+
+function CommunitySkeleton() {
+    return (
+        <Card>
+            <CardHeader>
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-4 w-64" />
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+                {Array.from({ length: 3 }).map((_, index) => (
+                    <div key={index} className="flex items-center gap-3">
+                        <Skeleton className="h-8 w-8 rounded-full" />
+                        <div className="flex flex-col gap-1">
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-3 w-48" />
+                        </div>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
     );
 }

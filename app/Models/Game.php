@@ -85,6 +85,16 @@ class Game extends Model implements HasMedia
     }
 
     /**
+     * Get the community membership history events for the game.
+     *
+     * @return HasMany<GameMembershipEvent, $this>
+     */
+    public function membershipEvents(): HasMany
+    {
+        return $this->hasMany(GameMembershipEvent::class);
+    }
+
+    /**
      * Get the users who are approved members of the game's community.
      *
      * @return BelongsToMany<User, $this>

@@ -20,6 +20,38 @@ export type GameMembership = {
 
 export type GameMember = GameUserSummary;
 
+export type MembershipEventType =
+    | 'requested'
+    | 'approved'
+    | 'rejected'
+    | 'left'
+    | 'removed';
+
+export type MembershipEvent = {
+    type: MembershipEventType;
+    created_at: string;
+    actor_name: string | null;
+};
+
+export type GameMemberUser = {
+    id: number;
+    name: string;
+    email: string;
+};
+
+export type PendingMembership = {
+    id: number;
+    user: GameMemberUser;
+    requested_at: string | null;
+};
+
+export type GameMemberDetail = {
+    id: number;
+    user: GameMemberUser;
+    joined_at: string | null;
+    events: MembershipEvent[];
+};
+
 export type GameMeeting = {
     id: number;
     title: string;

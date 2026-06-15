@@ -2,8 +2,8 @@
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminGameController;
+use App\Http\Controllers\Admin\AdminGameMembershipController;
 use App\Http\Controllers\Admin\AdminUserController;
-use App\Http\Controllers\Pages\GameMembershipController;
 
 Route::middleware(['auth', 'verified', 'role:admin|moderator'])
     ->prefix('admin')
@@ -56,7 +56,9 @@ Route::middleware(['auth', 'verified', 'role:admin|moderator'])
             Route::patch('games/{game}/inline', [AdminGameController::class, 'inlineUpdate'])->name('games.inline-update');
             Route::post('games/{game}/approve', [AdminGameController::class, 'approve'])->name('games.approve');
             Route::post('games/{game}/reject', [AdminGameController::class, 'reject'])->name('games.reject');
-            Route::post('games/{game:slug}/memberships/{membership}/approve', [GameMembershipController::class, 'approve'])->name('games.memberships.approve');
+            Route::post('games/{game}/memberships/{membership}/approve', [AdminGameMembershipController::class, 'approve'])->name('games.memberships.approve');
+            Route::post('games/{game}/memberships/{membership}/reject', [AdminGameMembershipController::class, 'reject'])->name('games.memberships.reject');
+            Route::delete('games/{game}/memberships/{membership}', [AdminGameMembershipController::class, 'remove'])->name('games.memberships.remove');
 
             Route::resource('games', AdminGameController::class)
                 ->except(['show', 'create'])

@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Pages;
 
-use App\Actions\Games\ApproveGameMembership;
+use App\Actions\Games\RecordMembershipEvent;
 use App\Actions\Games\RequestGameMembership;
 use App\Enums\GameStatus;
+use App\Enums\MembershipEventType;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
-use App\Models\GameMembership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 
 class GameMembershipController extends Controller
 {
@@ -29,26 +28,16 @@ class GameMembershipController extends Controller
     /**
      * Leave the community or cancel a pending request.
      */
-    public function destroy(Request $request, Game $game): RedirectResponse
+    public function destroy(Request $request, Game $game, RecordMembershipEvent $recordEvent): RedirectResponse
     {
-        $game->memberships()
-            ->where('user_id', $request->user()->id)
-            ->delete();
+        $user = $request->user();
+        $membership = $game->memberships()->where('user_id', $user->id)->first();
+
+        if ($membership !== null) {
+            $recordEvent($game, $user, MembershipEventType::Left, $user);
+            $membership->delete();
+        }
 
         return back()->with('success', 'Opuszczono społeczność.');
-    }
-
-    /**
-     * Approve a pending membership request (moderators only).
-     */
-    public function approve(Request $request, Game $game, GameMembership $membership, ApproveGameMembership $approveGameMembership): RedirectResponse
-    {
-        Gate::authorize('approveMembership', $game);
-
-        abort_unless($membership->game_id === $game->id, 404);
-
-        $approveGameMembership($membership, $request->user());
-
-        return back()->with('success', 'Zaakceptowano nowego członka.');
     }
 }
