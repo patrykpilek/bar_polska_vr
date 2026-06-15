@@ -1,6 +1,6 @@
 ---
 name: inertia-react-development
-description: "Develops Inertia.js v2 React client-side applications. Activates when creating React pages, forms, or navigation; using <Link>, <Form>, useForm, or router; working with deferred props, prefetching, or polling; or when user mentions React with Inertia, React pages, React forms, or React navigation."
+description: "Develops Inertia.js v3 React client-side applications. Activates when creating React pages, forms, or navigation; using <Link>, <Form>, useForm, or router; working with deferred props, prefetching, or polling; or when user mentions React with Inertia, React pages, React forms, or React navigation."
 license: MIT
 metadata:
   author: laravel
@@ -15,12 +15,13 @@ Activate this skill when:
 - Creating or modifying React page components for Inertia
 - Working with forms in React (using `<Form>` or `useForm`)
 - Implementing client-side navigation with `<Link>` or `router`
-- Using v2 features: deferred props, prefetching, WhenVisible, InfiniteScroll, once props, flash data, or polling
+- Using v3 features: standalone HTTP requests (`useHttp`), optimistic updates, layout props (`useLayoutProps`), instant visits, custom error pages
+- Using features carried over from v2: deferred props, prefetching, WhenVisible, InfiniteScroll, once props, flash data, or polling
 - Building React-specific features with the Inertia protocol
 
 ## Documentation
 
-Use `search-docs` for detailed Inertia v2 React patterns and documentation.
+Use `search-docs` for detailed Inertia v3 React patterns and documentation.
 
 ## Basic Usage
 
@@ -263,7 +264,7 @@ export default function CreateUser() {
 }
 ```
 
-## Inertia v2 Features
+## Inertia v3 Features
 
 ### Deferred Props
 
@@ -400,3 +401,5 @@ The server must use `Inertia::scroll()` to configure the paginated data. Use the
 - Not handling the `undefined` state of deferred props before data loads
 - Using `<form>` without preventing default submission (use `<Form>` component or `e.preventDefault()`)
 - Forgetting to check if `<Form>` component is available in your Inertia version
+- Using `axios` directly — it was removed in v3; use the built-in XHR client or the `useHttp` hook
+- Using outdated event names — `invalid` is now `httpException`, `exception` is now `networkError`; `router.cancel()` is now `router.cancelAll()`
