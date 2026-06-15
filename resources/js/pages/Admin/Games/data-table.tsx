@@ -6,14 +6,7 @@ import {
     getFilteredRowModel,
     useReactTable,
 } from '@tanstack/react-table';
-import {
-    Check,
-    Download,
-    RotateCcw,
-    Settings2,
-    Trash2,
-    X,
-} from 'lucide-react';
+import { Check, Download, RotateCcw, Settings2, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import {

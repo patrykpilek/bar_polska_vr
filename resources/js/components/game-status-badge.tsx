@@ -32,7 +32,10 @@ export function GameStatusBadge({
     }
 
     return (
-        <Badge variant="outline" className={cn(STATUS_CLASSES[status], className)}>
+        <Badge
+            variant="outline"
+            className={cn(STATUS_CLASSES[status], className)}
+        >
             {STATUS_LABELS[status]}
         </Badge>
     );

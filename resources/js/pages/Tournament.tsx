@@ -131,7 +131,11 @@ export default function Tournament({ canRegister }: TournamentProps) {
                                                 />
                                                 <div className="text-sm/6">
                                                     <p className="font-semibold text-white">
-                                                        <a href={post.author.href}>
+                                                        <a
+                                                            href={
+                                                                post.author.href
+                                                            }
+                                                        >
                                                             <span className="absolute inset-0" />
                                                             {post.author.name}
                                                         </a>

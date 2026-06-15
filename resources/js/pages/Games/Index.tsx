@@ -86,7 +86,7 @@ export default function Index({ games, filters }: Props) {
                         )}
 
                         {gridGames.length > 0 ? (
-                            <div className="mt-16 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:mt-20">
+                            <div className="mt-16 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-3">
                                 {gridGames.map((game) => (
                                     <GameCard key={game.id} game={game} />
                                 ))}

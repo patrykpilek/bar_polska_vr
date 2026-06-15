@@ -7,12 +7,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import {
-    Tabs,
-    TabsContent,
-    TabsList,
-    TabsTrigger,
-} from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type {
     Game,
@@ -119,10 +114,7 @@ export function GameTabs({
                 <VideosTab game={game} />
             </TabsContent>
             <TabsContent value="members">
-                <MembersTab
-                    members={members}
-                    count={game.members_count ?? 0}
-                />
+                <MembersTab members={members} count={game.members_count ?? 0} />
             </TabsContent>
             <TabsContent value="guides">
                 <GuidesTab guides={guides} />

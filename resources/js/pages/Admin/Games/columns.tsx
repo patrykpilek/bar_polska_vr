@@ -68,7 +68,8 @@ export function getColumns({
             header: () => <span>Cover</span>,
             enableSorting: false,
             cell: ({ row }) => {
-                const url = row.original.cover_thumb_url ?? row.original.cover_url;
+                const url =
+                    row.original.cover_thumb_url ?? row.original.cover_url;
 
                 return url ? (
                     <img

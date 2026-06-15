@@ -78,7 +78,8 @@ export function PublicHeader({ canRegister }: { canRegister: boolean }) {
                                 href={login()}
                                 className="text-sm/6 font-semibold text-white"
                             >
-                                Zaloguj się <span aria-hidden="true">&rarr;</span>
+                                Zaloguj się{' '}
+                                <span aria-hidden="true">&rarr;</span>
                             </Link>
                         </>
                     )}

@@ -1,9 +1,5 @@
 import { useState } from 'react';
-import {
-    Dialog,
-    DialogContent,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import type { GameMedia } from '@/types';
 
 export function ImageGallery({ images }: { images: GameMedia[] }) {

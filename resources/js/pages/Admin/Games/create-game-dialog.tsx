@@ -112,7 +112,10 @@ export function CreateGameDialog() {
                             id="create-short"
                             value={form.data.short_description}
                             onChange={(e) =>
-                                form.setData('short_description', e.target.value)
+                                form.setData(
+                                    'short_description',
+                                    e.target.value,
+                                )
                             }
                         />
                         <InputError message={form.errors.short_description} />

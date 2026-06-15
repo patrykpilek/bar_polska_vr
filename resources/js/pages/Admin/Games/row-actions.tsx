@@ -7,7 +7,10 @@ import {
     Trash2,
     X,
 } from 'lucide-react';
-import { approve, reject } from '@/actions/App/Http/Controllers/Admin/AdminGameController';
+import {
+    approve,
+    reject,
+} from '@/actions/App/Http/Controllers/Admin/AdminGameController';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,

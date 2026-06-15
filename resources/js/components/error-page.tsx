@@ -13,7 +13,13 @@ interface ErrorPageProps {
     };
 }
 
-export default function ErrorPage({ status, title, description, icon: Icon, action }: ErrorPageProps) {
+export default function ErrorPage({
+    status,
+    title,
+    description,
+    icon: Icon,
+    action,
+}: ErrorPageProps) {
     return (
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background px-6 py-12 text-center">
             <Head title={title} />
@@ -23,13 +29,23 @@ export default function ErrorPage({ status, title, description, icon: Icon, acti
             </div>
 
             <div className="space-y-3">
-                <p className="text-6xl font-bold tracking-tight text-foreground sm:text-7xl">{status}</p>
-                <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">{title}</h1>
-                <p className="mx-auto max-w-md text-balance text-muted-foreground">{description}</p>
+                <p className="text-6xl font-bold tracking-tight text-foreground sm:text-7xl">
+                    {status}
+                </p>
+                <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
+                    {title}
+                </h1>
+                <p className="mx-auto max-w-md text-balance text-muted-foreground">
+                    {description}
+                </p>
             </div>
 
             <div className="flex w-full max-w-xs flex-col gap-3 sm:w-auto sm:flex-row">
-                <Button variant="outline" onClick={() => window.history.back()} className="w-full sm:w-auto">
+                <Button
+                    variant="outline"
+                    onClick={() => window.history.back()}
+                    className="w-full sm:w-auto"
+                >
                     <ArrowLeft className="size-4" aria-hidden="true" />
                     Go Back
                 </Button>
