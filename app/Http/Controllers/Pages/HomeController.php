@@ -32,10 +32,11 @@ class HomeController extends Controller
 
         $images = collect($imageConfigs)->map(function ($path) {
             $fullPath = storage_path("app/public/{$path}");
-            return file_exists($fullPath) ? asset("storage/{$path}") : 'http://placekitten.com/250/250';
+
+            return file_exists($fullPath) ? asset("storage/{$path}") : asset('images/placeholder.svg');
         })->toArray();
 
-        return Inertia::render('Home', array_merge($images, [
+        return Inertia::render('Home/Index', array_merge($images, [
             'canRegister' => Features::enabled(Features::registration()),
         ]));
     }

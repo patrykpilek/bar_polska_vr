@@ -13,7 +13,10 @@ Read /tailwind-ui/README.md for available UI component patterns.
 ## Layouts
 - `app-layout.tsx` — ALL authenticated user pages
 - `admin-layout.tsx` — ALL admin panel pages
-- `PublicLayout` — dark theme wrapper for public pages
+- `PublicLayout` — dark theme wrapper for public pages (Tournament, Games)
+- Home page (`/`) does NOT use PublicLayout — it self-composes
+  `pages/Home/{Index,HomeHeader,HomeMain,HomeFooter}.tsx`. Header/footer reuse
+  `publicNavItems` + `PublicMobileMenu`. Controller renders `Home/Index`.
 
 ## Before Starting Any Task
 1. Check `.claude/rules/` — relevant rules load automatically

@@ -1,7 +1,14 @@
 <?php
 
-test('returns a successful response', function () {
-    $response = $this->get(route('home'));
+use Inertia\Testing\AssertableInertia as Assert;
 
-    $response->assertOk();
+test('home page renders successfully', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Home/Index')
+            ->has('canRegister')
+            ->has('logoMain')
+            ->has('firstMeetup01')
+        );
 });

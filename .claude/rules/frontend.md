@@ -52,6 +52,21 @@ Always activate wayfinder-development skill when using routes.
 - Skeleton components for all deferred/loading states
 - use-initials hook for avatar initials (never manual string slicing)
 
+## Public Home Page (`/`)
+- Does NOT use PublicLayout. Self-composes
+  `pages/Home/{Index,HomeHeader,HomeMain,HomeFooter}.tsx` (Index = route page,
+  default export; the other three are named exports). Controller renders `Home/Index`.
+- HomeHeader reuses `publicNavItems` + `PublicMobileMenu` and adds active-state
+  highlighting via `useCurrentUrl`. HomeFooter is simple (nav links + social +
+  copyright); the Facebook/Discord CTA lives in HomeMain's "Dołącz do
+  społeczności" section, not the footer.
+- Dark-only (Index wraps children in `dark min-h-screen bg-gray-900`).
+
+## Image Fallbacks
+- Missing storage images fall back to `public/images/placeholder.svg`
+  (dark-themed) via `asset('images/placeholder.svg')`. Never reference external
+  placeholder services.
+
 ## lib/ Utilities
 - lib/utils.ts — cn(), toUrl()
 - lib/format-date.ts — relative/exact date formatting + formatPolishLongDateTime
