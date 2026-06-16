@@ -9,7 +9,7 @@ const primaryClasses =
     'inline-flex w-full shrink-0 items-center justify-center rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 sm:w-auto';
 
 const statusClasses =
-    'inline-flex items-center justify-center rounded-md bg-gray-800 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/10';
+    'inline-flex items-center justify-center rounded-md bg-muted px-3.5 py-2.5 text-sm font-semibold text-foreground ring-1 ring-border';
 
 const wrapperClasses =
     'flex w-full shrink-0 flex-col items-stretch gap-2 sm:w-auto sm:items-end';
@@ -45,7 +45,7 @@ export function JoinCommunityButton({
                     type="button"
                     onClick={leave}
                     disabled={processing}
-                    className="text-sm text-gray-400 hover:text-white disabled:opacity-60"
+                    className="text-sm text-muted-foreground hover:text-foreground disabled:opacity-60"
                 >
                     Anuluj prośbę
                 </button>
@@ -64,7 +64,7 @@ export function JoinCommunityButton({
                     type="button"
                     onClick={leave}
                     disabled={processing}
-                    className="text-sm text-gray-400 hover:text-white disabled:opacity-60"
+                    className="text-sm text-muted-foreground hover:text-foreground disabled:opacity-60"
                 >
                     Opuść społeczność
                 </button>

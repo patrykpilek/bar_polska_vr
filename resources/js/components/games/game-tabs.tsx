@@ -104,7 +104,7 @@ export function GameTabs({
                     </SelectContent>
                 </Select>
             ) : (
-                <div className="border-b border-white/10">
+                <div className="border-b border-border">
                     <nav
                         aria-label="Zakładki"
                         className="-mb-px flex space-x-6"
@@ -122,7 +122,7 @@ export function GameTabs({
                                         'group inline-flex shrink-0 items-center border-b-2 px-1 py-4 text-sm font-medium whitespace-nowrap',
                                         current
                                             ? 'border-indigo-400 text-indigo-400'
-                                            : 'border-transparent text-gray-400 hover:border-white/20 hover:text-gray-200',
+                                            : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
                                     )}
                                 >
                                     <item.icon
@@ -130,7 +130,7 @@ export function GameTabs({
                                             'mr-2 -ml-0.5 size-5',
                                             current
                                                 ? 'text-indigo-400'
-                                                : 'text-gray-500 group-hover:text-gray-400',
+                                                : 'text-muted-foreground group-hover:text-foreground',
                                         )}
                                     />
                                     {item.label}

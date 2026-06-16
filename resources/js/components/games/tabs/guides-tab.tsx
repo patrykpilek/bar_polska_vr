@@ -15,7 +15,7 @@ export function GuidesTab({ guides }: { guides?: GameGuide[] }) {
 function GuidesList({ guides }: { guides: GameGuide[] }) {
     if (guides.length === 0) {
         return (
-            <div className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 py-16 text-center">
+            <div className="flex flex-col items-center gap-2 rounded-2xl border border-border py-16 text-center">
                 <BookOpen className="size-8 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
                     Brak poradników.

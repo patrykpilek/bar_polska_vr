@@ -11,8 +11,8 @@ export function GameCreatorByline({ creator }: { creator: GameCardCreator }) {
                 <AvatarFallback>{getInitials(creator.name)}</AvatarFallback>
             </Avatar>
             <div className="text-sm/6">
-                <p className="font-semibold text-white">{creator.name}</p>
-                <p className="text-gray-400">{creator.role}</p>
+                <p className="font-semibold text-foreground">{creator.name}</p>
+                <p className="text-muted-foreground">{creator.role}</p>
             </div>
         </div>
     );

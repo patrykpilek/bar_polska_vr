@@ -20,7 +20,7 @@ function EventsList({ events }: { events: GameEventFeedItem[] }) {
 
     if (events.length === 0) {
         return (
-            <div className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 py-16 text-center">
+            <div className="flex flex-col items-center gap-2 rounded-2xl border border-border py-16 text-center">
                 <CalendarClock className="size-8 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
                     Brak nadchodzących wydarzeń.
@@ -38,7 +38,7 @@ function EventsList({ events }: { events: GameEventFeedItem[] }) {
                             {index !== events.length - 1 && (
                                 <span
                                     aria-hidden="true"
-                                    className="absolute top-5 left-5 -ml-px h-full w-0.5 bg-white/10"
+                                    className="absolute top-5 left-5 -ml-px h-full w-0.5 bg-border"
                                 />
                             )}
 
@@ -46,23 +46,23 @@ function EventsList({ events }: { events: GameEventFeedItem[] }) {
                                 <div className="relative">
                                     <Avatar
                                         size="lg"
-                                        className="ring-8 ring-gray-900"
+                                        className="ring-8 ring-background"
                                     >
                                         <AvatarFallback>
                                             {getInitials(event.author.name)}
                                         </AvatarFallback>
                                     </Avatar>
-                                    <span className="absolute -right-1 -bottom-0.5 rounded-tl bg-gray-900 px-0.5 py-px">
+                                    <span className="absolute -right-1 -bottom-0.5 rounded-tl bg-background px-0.5 py-px">
                                         <Clapperboard className="size-5 text-indigo-400" />
                                     </span>
                                 </div>
 
                                 <div className="min-w-0 flex-1">
                                     <div className="text-sm">
-                                        <span className="font-medium text-white">
+                                        <span className="font-medium text-foreground">
                                             {event.author.name}
                                         </span>{' '}
-                                        <span className="text-gray-400">
+                                        <span className="text-muted-foreground">
                                             utworzył(a){' '}
                                             <RelativeDate
                                                 value={event.created_at}
@@ -70,12 +70,12 @@ function EventsList({ events }: { events: GameEventFeedItem[] }) {
                                         </span>
                                     </div>
 
-                                    <p className="mt-1 text-sm font-medium text-white">
+                                    <p className="mt-1 text-sm font-medium text-foreground">
                                         {event.title}
                                     </p>
 
                                     {event.description && (
-                                        <p className="mt-1 text-sm text-gray-300">
+                                        <p className="mt-1 text-sm text-muted-foreground">
                                             {event.description}
                                         </p>
                                     )}

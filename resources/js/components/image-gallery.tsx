@@ -20,13 +20,13 @@ export function ImageGallery({ images }: { images: GameMedia[] }) {
                         <button
                             type="button"
                             onClick={() => setActive(image)}
-                            className="group block w-full overflow-hidden rounded-lg bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                            className="group block w-full overflow-hidden rounded-lg bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
                         >
                             <img
                                 src={image.thumb_url ?? image.url}
                                 alt=""
                                 loading="lazy"
-                                className="aspect-10/7 w-full rounded-lg object-cover outline -outline-offset-1 outline-white/10 transition-opacity group-hover:opacity-75"
+                                className="aspect-10/7 w-full rounded-lg object-cover outline -outline-offset-1 outline-border transition-opacity group-hover:opacity-75"
                             />
                         </button>
                     </li>

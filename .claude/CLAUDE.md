@@ -13,9 +13,14 @@ Read /tailwind-ui/README.md for available UI component patterns.
 ## Layouts
 - `app-layout.tsx` — ALL authenticated user pages
 - `admin-layout.tsx` — ALL admin panel pages
-- `PublicLayout` — dark theme wrapper for ALL public pages (Home, Games index
-  + show). Wraps shared `PublicHeader` + `<main>` + `PublicFooter` (components/
-  public). Header/footer reuse `publicNavItems` + `PublicMobileMenu`.
+- `PublicLayout` — wrapper for ALL public pages (Home, Games index + show).
+  Theme-responsive (light + dark): `min-h-screen bg-background text-foreground`
+  follows the global `<html>.dark` set by the appearance toggle (NO forced
+  `dark` class anymore). Public pages + their components use semantic tokens
+  (bg-background/foreground/muted-foreground/border/card), NOT hardcoded
+  gray-900/text-white. Wraps shared `PublicHeader` + `<main>` + `PublicFooter`
+  (components/public). Header + mobile menu include an `AppearanceToggle`
+  (Sun/Moon). Header/footer reuse `publicNavItems` + `PublicMobileMenu`.
 - Home page (`/`) uses PublicLayout — `pages/Home/Index.tsx` renders
   `<PublicLayout><HomeMain/></PublicLayout>` (HomeMain root is a fragment, not
   `<main>`, since the layout supplies it). Controller renders `Home/Index`.

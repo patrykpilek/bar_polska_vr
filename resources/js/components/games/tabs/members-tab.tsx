@@ -46,7 +46,7 @@ function MembersList({
     return (
         <div className="space-y-8">
             <div className="flex items-center gap-4">
-                <AvatarGroup className="*:data-[slot=avatar]:ring-gray-900">
+                <AvatarGroup className="*:data-[slot=avatar]:ring-background">
                     {preview.map((member) => (
                         <Avatar key={member.id} size="lg">
                             <AvatarFallback>
@@ -55,19 +55,21 @@ function MembersList({
                         </Avatar>
                     ))}
                     {remaining > 0 && (
-                        <AvatarGroupCount className="ring-gray-900">
+                        <AvatarGroupCount className="ring-background">
                             +{remaining}
                         </AvatarGroupCount>
                     )}
                 </AvatarGroup>
-                <span className="text-sm text-gray-400">{count} członków</span>
+                <span className="text-sm text-muted-foreground">
+                    {count} członków
+                </span>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {members.map((member) => (
                     <div
                         key={member.id}
-                        className="flex items-center gap-3 rounded-lg border border-white/10 bg-gray-800/50 px-4 py-3 transition-colors hover:border-white/25"
+                        className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-4 py-3 transition-colors hover:border-muted-foreground/40"
                     >
                         <Avatar size="lg" className="shrink-0">
                             <AvatarFallback>
@@ -75,10 +77,10 @@ function MembersList({
                             </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium text-white">
+                            <p className="truncate text-sm font-medium text-foreground">
                                 {member.name}
                             </p>
-                            <p className="truncate text-sm text-gray-400">
+                            <p className="truncate text-sm text-muted-foreground">
                                 {member.is_moderator ? 'Moderator' : 'Członek'}
                             </p>
                         </div>

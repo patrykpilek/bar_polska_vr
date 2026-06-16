@@ -45,14 +45,14 @@ export default function Index({ games, filters }: Props) {
             <div className="relative isolate -z-10 overflow-hidden bg-linear-to-b from-indigo-950/10 pt-14">
                 <div
                     aria-hidden="true"
-                    className="absolute inset-y-0 right-1/2 -z-10 -mr-96 w-[200%] origin-top-right skew-x-[-30deg] bg-gray-800/30 shadow-xl ring-1 shadow-indigo-400/10 ring-white/5 sm:-mr-80 lg:-mr-96"
+                    className="absolute inset-y-0 right-1/2 -z-10 -mr-96 w-[200%] origin-top-right skew-x-[-30deg] bg-muted/40 shadow-xl ring-1 shadow-indigo-400/10 ring-border sm:-mr-80 lg:-mr-96"
                 />
                 <div className="mx-auto max-w-7xl px-6 py-32 sm:py-40 lg:px-8">
                     <div className="mx-auto max-w-2xl lg:max-w-4xl">
-                        <h2 className="text-4xl font-semibold tracking-tight text-pretty text-white sm:text-5xl">
+                        <h2 className="text-4xl font-semibold tracking-tight text-pretty text-foreground sm:text-5xl">
                             Gry VR
                         </h2>
-                        <p className="mt-2 text-lg/8 text-gray-400">
+                        <p className="mt-2 text-lg/8 text-muted-foreground">
                             Odkrywaj gry VR, zaznaczaj zainteresowanie i znajdź
                             ludzi do wspólnej gry.
                         </p>
@@ -67,8 +67,8 @@ export default function Index({ games, filters }: Props) {
                         </div>
 
                         {games.data.length === 0 && (
-                            <div className="mt-16 rounded-2xl border border-white/10 py-16 text-center">
-                                <p className="text-gray-400">
+                            <div className="mt-16 rounded-2xl border border-border py-16 text-center">
+                                <p className="text-muted-foreground">
                                     Nie znaleziono gier.
                                 </p>
                             </div>
@@ -102,7 +102,7 @@ export default function Index({ games, filters }: Props) {
                                 >
                                     Poprzednia
                                 </Button>
-                                <span className="text-sm text-gray-400">
+                                <span className="text-sm text-muted-foreground">
                                     Strona {games.current_page} z{' '}
                                     {games.last_page}
                                 </span>
@@ -122,7 +122,7 @@ export default function Index({ games, filters }: Props) {
                         )}
                     </div>
                 </div>
-                <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-linear-to-t from-gray-900 sm:h-32" />
+                <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-linear-to-t from-background sm:h-32" />
             </div>
         </PublicLayout>
     );

@@ -53,10 +53,18 @@ Always activate wayfinder-development skill when using routes.
 - use-initials hook for avatar initials (never manual string slicing)
 
 ## Public Pages (Home `/`, Games index + show)
-- ALL use the shared `layouts/public-layout.tsx` (PublicLayout): dark-only
-  `dark min-h-screen bg-gray-900` wrapper around `PublicHeader` +
-  `<main className="isolate">{children}</main>` + `PublicFooter`. `canRegister`
-  prop (default true) flows to header/mobile menu.
+- ALL use the shared `layouts/public-layout.tsx` (PublicLayout):
+  theme-responsive `min-h-screen bg-background text-foreground` wrapper around
+  `PublicHeader` + `<main className="isolate">{children}</main>` +
+  `PublicFooter`. `canRegister` prop (default true) flows to header/mobile menu.
+- THEME: public pages support light + dark, driven by the global `<html>.dark`
+  from `useAppearance` (toggle in header + mobile menu, `AppearanceToggle`). NO
+  forced `dark` wrapper. Style with SEMANTIC TOKENS that auto-adapt
+  (text-foreground, text-muted-foreground, bg-background, bg-card, bg-muted,
+  border-border/ring-border/divide-border) — NOT hardcoded `text-white`,
+  `bg-gray-900`, `text-gray-400`, `white/10`. Exception: white-on-accent (e.g.
+  `bg-indigo-500 text-white` buttons, `text-red-500`) stays as-is. FOUC is
+  prevented by the inline `.dark` script in `resources/views/app.blade.php`.
 - Home: `pages/Home/Index.tsx` renders `<PublicLayout><HomeMain/></PublicLayout>`.
   `HomeMain` (named export) returns a fragment, NOT `<main>` (the layout owns the
   single `<main>`). HomeHeader/HomeFooter no longer exist — folded into the
