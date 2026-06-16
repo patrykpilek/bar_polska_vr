@@ -1,0 +1,65 @@
+# BarPolskaVr
+
+VR gaming social platform for Polish Oculus Quest 3/3S players.
+Public marketing site + games catalog + per-game communities + 
+user dashboard + admin panel.
+
+Read /tailwind-ui/README.md for available UI component patterns.
+
+## Language
+- User-facing copy: **Polish**
+- Admin panel copy: **English**
+
+## Layouts
+- `app-layout.tsx` — ALL authenticated user pages
+- `admin-layout.tsx` — ALL admin panel pages
+- `PublicLayout` — dark theme wrapper for public pages
+
+## Before Starting Any Task
+1. Check `.claude/rules/` — relevant rules load automatically
+   based on the files you work with.
+2. Run `php artisan route:list` to verify existing routes.
+3. Check sibling files for conventions before creating new ones.
+
+## Reference Implementations
+Before building a new admin page → read `Admin/Games/Index.tsx`
+Before building a new public page → read `Tournament.tsx`
+Before building a new controller → read `AdminGameController.php`
+Before building a new policy → read `GamePolicy.php`
+Before building a new action → read `Actions/Games/CreateGame.php`
+Before building a queued mailable flow → read `Jobs/SendEventInvitations.php`
+  + `Mail/GameEventInvitation.php` (see `.claude/rules/events.md`)
+
+## Always Use These (never recreate)
+- `useFlash()` — sonner toasts from Laravel flash
+- `useCan()` — permission/role checks
+- `useInitials()` — avatar initials
+- `useAppearance()` — light/dark theme
+- `cn()` — className merging (lib/utils.ts)
+- `lib/export-csv.ts` — CSV export for admin tables
+- `lib/format-date.ts` — date formatting (incl. `formatPolishLongDateTime`)
+
+## Critical Rules
+- No hardcoded URLs — Wayfinder routes only (`@/actions/`, `@/routes/`)
+- No `any` types — TypeScript strict mode
+- No `<form>` HTML tag — use Inertia `<Form>` or `useForm`
+- No `alert()` / `confirm()` — use Sonner toasts + AlertDialog
+- No `DB::` — use `Model::query()` and Eloquent
+- No N+1 queries — always eager load
+- Bulk routes ALWAYS before resource routes in web.php
+- Always use Form Requests for validation
+- Always use Policies for authorization
+- Every change needs a test
+
+## Game Events (built — see .claude/rules/events.md)
+- Per-game events with email RSVP. Moderators CRUD events under
+  dashboard/games/{slug}/events; publishing emails approved members who
+  RSVP yes/no via tokenised public link (events/rsvp/{token}, no auth).
+- Models GameEvent + GameEventRsvp; enums GameEventStatus, RsvpResponse.
+- Member dashboard cards show upcoming events with inline RSVP buttons.
+
+## What's Not Built Yet
+- Meetings CRUD (model exists, no UI)
+- Guides CRUD (model exists, no UI)
+- Groups feature (permissions seeded, no implementation)
+- Public nav placeholder links: Spotkania, Poradniki

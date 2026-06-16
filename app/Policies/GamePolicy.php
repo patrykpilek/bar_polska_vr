@@ -62,10 +62,18 @@ class GamePolicy
     }
 
     /**
+     * Determine whether the user can moderate the game (manage its content and community).
+     */
+    public function moderate(User $user, Game $game): bool
+    {
+        return $user->can('games.update') || $user->id === $game->created_by;
+    }
+
+    /**
      * Determine whether the user can manage the game's community memberships.
      */
     public function manageMemberships(User $user, Game $game): bool
     {
-        return $user->can('games.update');
+        return $user->can('games.update') || $user->id === $game->created_by;
     }
 }

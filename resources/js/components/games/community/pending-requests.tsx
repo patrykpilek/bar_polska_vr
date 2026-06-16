@@ -1,10 +1,6 @@
-import { router } from '@inertiajs/react';
 import { Check, X } from 'lucide-react';
 import { useState } from 'react';
-import {
-    approve,
-    reject,
-} from '@/actions/App/Http/Controllers/Admin/AdminGameMembershipController';
+import { MemberIdentity } from '@/components/games/community/member-identity';
 import { RelativeDate } from '@/components/relative-date';
 import {
     AlertDialog,
@@ -24,47 +20,34 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import type { Game, PendingMembership } from '@/types';
-import { MemberIdentity } from './member-identity';
+import type { PendingMembership } from '@/types';
 
 export function PendingRequests({
-    game,
     pendingMemberships,
+    onApprove,
+    onReject,
 }: {
-    game: Game;
     pendingMemberships: PendingMembership[];
+    onApprove: (membership: PendingMembership) => void;
+    onReject: (membership: PendingMembership) => void;
 }) {
     const [rejecting, setRejecting] = useState<PendingMembership | null>(null);
 
-    function handleApprove(membership: PendingMembership) {
-        router.post(
-            approve([game.id, membership.id]),
-            {},
-            { preserveScroll: true },
-        );
-    }
-
-    function handleReject() {
+    function confirmReject() {
         if (!rejecting) {
             return;
         }
 
-        router.post(
-            reject([game.id, rejecting.id]),
-            {},
-            {
-                preserveScroll: true,
-                onFinish: () => setRejecting(null),
-            },
-        );
+        onReject(rejecting);
+        setRejecting(null);
     }
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Pending requests</CardTitle>
+                <CardTitle>Prośby o dołączenie</CardTitle>
                 <CardDescription>
-                    Review users waiting to join this community.
+                    Przejrzyj osoby oczekujące na dołączenie do społeczności.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -88,12 +71,10 @@ export function PendingRequests({
                                     </span>
                                     <Button
                                         size="sm"
-                                        onClick={() =>
-                                            handleApprove(membership)
-                                        }
+                                        onClick={() => onApprove(membership)}
                                     >
                                         <Check className="mr-1 h-4 w-4" />
-                                        Approve
+                                        Zaakceptuj
                                     </Button>
                                     <Button
                                         size="sm"
@@ -101,7 +82,7 @@ export function PendingRequests({
                                         onClick={() => setRejecting(membership)}
                                     >
                                         <X className="mr-1 h-4 w-4" />
-                                        Reject
+                                        Odrzuć
                                     </Button>
                                 </div>
                             </li>
@@ -126,7 +107,7 @@ export function PendingRequests({
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleReject}>
+                        <AlertDialogAction onClick={confirmReject}>
                             Odrzuć
                         </AlertDialogAction>
                     </AlertDialogFooter>

@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Controllers\Pages\DashboardController;
 use App\Http\Controllers\Pages\GameController;
+use App\Http\Controllers\Pages\GameEventController;
+use App\Http\Controllers\Pages\GameManagementController;
 use App\Http\Controllers\Pages\GameMembershipController;
+use App\Http\Controllers\Pages\GameMembershipManagementController;
 use App\Http\Controllers\Pages\HomeController;
 use App\Http\Controllers\Pages\TournamentController;
+use App\Http\Controllers\Public\RsvpController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -25,8 +30,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::get('games/{game:slug}', [GameController::class, 'show'])->name('games.show');
 
+// Public, token-based RSVP from email invitations (no auth)
+Route::get('events/rsvp/{token}', [RsvpController::class, 'show'])->name('events.rsvp');
+Route::post('events/rsvp/{token}', [RsvpController::class, 'update'])->name('events.rsvp.update');
+
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::prefix('dashboard/games/{game:slug}')->name('dashboard.games.')->group(function () {
+        Route::get('manage', [GameManagementController::class, 'edit'])->name('manage');
+        Route::put('manage', [GameManagementController::class, 'update'])->name('manage.update');
+        Route::delete('media/{media}', [GameManagementController::class, 'destroyMedia'])->name('media.destroy');
+
+        Route::get('members', [GameMembershipManagementController::class, 'index'])->name('members');
+        Route::post('memberships/{membership}/approve', [GameMembershipManagementController::class, 'approve'])->name('memberships.approve');
+        Route::post('memberships/{membership}/reject', [GameMembershipManagementController::class, 'reject'])->name('memberships.reject');
+        Route::delete('memberships/{membership}', [GameMembershipManagementController::class, 'remove'])->name('memberships.remove');
+
+        // Literal routes before the {event} wildcard
+        Route::get('events', [GameEventController::class, 'index'])->name('events.index');
+        Route::get('events/create', [GameEventController::class, 'create'])->name('events.create');
+        Route::post('events', [GameEventController::class, 'store'])->name('events.store');
+        Route::get('events/{event}', [GameEventController::class, 'show'])->name('events.show');
+        Route::get('events/{event}/edit', [GameEventController::class, 'edit'])->name('events.edit');
+        Route::put('events/{event}', [GameEventController::class, 'update'])->name('events.update');
+        Route::delete('events/{event}', [GameEventController::class, 'destroy'])->name('events.destroy');
+    });
 });
 
 require __DIR__.'/settings.php';

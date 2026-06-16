@@ -6,7 +6,15 @@ import {
     reject,
     update,
 } from '@/actions/App/Http/Controllers/Admin/AdminGameController';
+import {
+    approve as approveMembership,
+    reject as rejectMembership,
+    remove as removeMember,
+} from '@/actions/App/Http/Controllers/Admin/AdminGameMembershipController';
 import { GameStatusBadge } from '@/components/game-status-badge';
+import { CommunitySkeleton } from '@/components/games/community/community-skeleton';
+import { Members } from '@/components/games/community/members';
+import { PendingRequests } from '@/components/games/community/pending-requests';
 import InputError from '@/components/input-error';
 import { MediaUploader } from '@/components/media-uploader';
 import { RelativeDate } from '@/components/relative-date';
@@ -20,7 +28,6 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useFlash } from '@/hooks/use-flash';
@@ -33,8 +40,6 @@ import type {
     GameMemberDetail,
     PendingMembership,
 } from '@/types';
-import { Members } from './community/members';
-import { PendingRequests } from './community/pending-requests';
 
 interface Props {
     game: Game;
@@ -307,38 +312,37 @@ export default function Edit({ game, pendingMemberships, members }: Props) {
                         fallback={<CommunitySkeleton />}
                     >
                         <PendingRequests
-                            game={game}
                             pendingMemberships={pendingMemberships ?? []}
+                            onApprove={(membership) =>
+                                router.post(
+                                    approveMembership([game.id, membership.id]),
+                                    {},
+                                    { preserveScroll: true },
+                                )
+                            }
+                            onReject={(membership) =>
+                                router.post(
+                                    rejectMembership([game.id, membership.id]),
+                                    {},
+                                    { preserveScroll: true },
+                                )
+                            }
                         />
                     </Deferred>
 
                     <Deferred data="members" fallback={<CommunitySkeleton />}>
-                        <Members game={game} members={members ?? []} />
+                        <Members
+                            members={members ?? []}
+                            onRemove={(member) =>
+                                router.delete(
+                                    removeMember([game.id, member.id]).url,
+                                    { preserveScroll: true },
+                                )
+                            }
+                        />
                     </Deferred>
                 </TabsContent>
             </Tabs>
         </AdminLayout>
-    );
-}
-
-function CommunitySkeleton() {
-    return (
-        <Card>
-            <CardHeader>
-                <Skeleton className="h-5 w-40" />
-                <Skeleton className="h-4 w-64" />
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-                {Array.from({ length: 3 }).map((_, index) => (
-                    <div key={index} className="flex items-center gap-3">
-                        <Skeleton className="h-8 w-8 rounded-full" />
-                        <div className="flex flex-col gap-1">
-                            <Skeleton className="h-4 w-32" />
-                            <Skeleton className="h-3 w-48" />
-                        </div>
-                    </div>
-                ))}
-            </CardContent>
-        </Card>
     );
 }

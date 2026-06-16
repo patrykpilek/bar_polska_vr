@@ -3,144 +3,200 @@
 - email - mailtrap.io
 
 
-Kilka praktycznych funkcji które dobrze pasują do admin panelu:
-
-🔴 Must have
-1. Column visibility — użytkownik chowa/pokazuje kolumny "DONE"
-   [Columns ▼]  → checkbox lista: ☑ ID  ☑ Name  ☑ Email  ☐ Created
-   TanStack Table ma to wbudowane — getToggleVisibilityHandler().fdsa - "DONE"
-2. Status / Role badge — kolumna z rolą (admin, user) jako kolorowy Badge, plus filtr po roli w toolbarze:
-   [All roles ▼] → Admin / User
-
-🟡 Przydatne
-3. Avatar + Name — zamiast samego tekstu, inicjały w kółku obok imienia (Shadcn Avatar). "DONE"
-4. Export CSV — przycisk który pobiera zaznaczonych (lub wszystkich) jako plik CSV bez backendu, czysto w JS:
-   [Export CSV] - "DONE"
-5. Confirm email / Verify — bulk action "Verify selected" która ustawia email_verified_at = now() dla zaznaczonych. - "DONE"
-6. Inline edit — kliknięcie w komórkę Name lub Email otwiera input bez dialogu (szybsza edycja). - "DONE"
-
-🟢 Nice to have
-7. Created at — relative time — zamiast 12.06.2025 wyświetlaj 3 days ago używając date-fns:
-   npm install date-fns - "DONE"
-8. Filters toolbar — filtrowanie po zakresie dat rejestracji:
-   [From: ____] [To: ____] - "DONE"
-9. Toast z Undo — po usunięciu toast z przyciskiem "Undo" który przez 5 sekund pozwala cofnąć (soft delete na backendzie). - "DONE"
-
-Lista Promtow:
-
-# Kontekst projektu
-
-Use the laravel-inertia-react skill, laravel-best-practices
-
-# Zadanie
-
-Zaimplementuj role i uprawnienia używając spatie/laravel-permission:
-
-1. Role: admin (pełny dostęp), moderator (gry i grupy, bez users),
-   user (brak dostępu do panelu)
-2. Permissions: users.view/create/update/delete, games.*,
-   groups.view/moderate, meetups.manage
-3. Seeder RolesAndPermissionsSeeder z rolami i przypisanymi uprawnieniami
-4. Middleware: role:admin|moderator na całej grupie /admin,
-   permission:users.view na routes users
-5. Udostępnij roles i permissions przez HandleInertiaRequests do frontendu
-6. Hook useCan() w React (can + hasRole)
-7. Kolumna "Role" w users data-table jako Badge
-   (admin=czerwony, moderator=niebieski, user=szary)
-8. Select roli w user-form-dialog + syncRoles w update()
-9. Zabezpieczenie: admin nie może zmienić własnej roli ani usunąć siebie
-10. Przy tworzeniu nowego użytkownika (store) wymagaj wyboru roli:
-    - walidacja: role required, musi istnieć w tabeli roles
-    - po User::create() przypisz rolę przez assignRole()
-    - domyślna rola w formularzu: "user"
-    - Select z rolą w formularzu tworzenia użytkownika
+Read CLAUDE.md and activate relevant skills before starting.
 
 
 ---
-🎮 Część publiczna / zwykły użytkownik
 
-Strony marketingowe (dostępne bez logowania)
+## 1. Rozpoczęcie sesji
 
-- Strona główna (/) — landing page społeczności VR (sekcje: hero z hasłami, gry, galeria zdjęć ze spotkań „Bigscreen Bar", sekcje promocyjne)
-- Turnieje (/tournament) — strona turniejów
-- Gry (/game) — strona z grami (Among Us, Assetto Corsa, Beat Saber, Bigscreen, Vegas Infinite)
-- Nawigacja: Główna, Turnieje, Spotkania, Gry, Poradniki (responsywna, z menu mobilnym)
-- Dynamiczne ładowanie obrazów ze storage (z fallbackiem)
+```
+Use the laravel-inertia-react skill.
+Use the laravel-best-practices skill.
+Use the laravel-simplifier skill.
 
-Uwierzytelnianie (Laravel Fortify)
+Read CLAUDE.md and activate relevant skills.
 
-- Rejestracja konta (/register)
-- Logowanie / wylogowanie (/login, /logout)
-- Reset hasła — „zapomniałem hasła" + ustawienie nowego (/forgot-password, /reset-password)
-- Weryfikacja adresu e-mail (link weryfikacyjny + ponowne wysłanie)
-- Potwierdzenie hasła (password confirmation gate dla wrażliwych akcji)
-- Uwierzytelnianie dwuskładnikowe (2FA / TOTP):
-    - włączanie/wyłączanie
-    - kod QR
-    - klucz tajny
-    - kody odzyskiwania (recovery codes) + ich regeneracja
-    - challenge 2FA przy logowaniu
+I want to build: [opisz feature]
 
-Panel użytkownika (po zalogowaniu)
+Before starting:
+1. Check existing routes with php artisan route:list
+2. Check database schema with php artisan db:show
+3. Read relevant .claude/rules/ files
+4. Propose a plan first, wait for my approval before implementing
+```
 
-- Dashboard (/dashboard)
-- Ustawienia profilu (/settings/profile) — edycja imienia/e-maila (zmiana e-maila resetuje weryfikację), usunięcie własnego konta
-- Ustawienia bezpieczeństwa (/settings/security) — zmiana hasła, zarządzanie 2FA
-- Wygląd (/settings/appearance) — motyw jasny/ciemny (przełącznik appearance)
+---
 
-  ---
-🛠 Panel administratora (/admin)
+## 2. Plan mode
 
-▎ Dostęp chroniony middleware auth + verified.
+```
+Use the laravel-inertia-react skill.
+Use the laravel-best-practices skill.
+Use the laravel-simplifier skill.
 
-Dashboard admina (/admin/dashboard)
+Read CLAUDE.md and activate relevant skills.
 
-- Statystyki użytkowników (ładowane jako deferred props z animacją):
-    - łączna liczba użytkowników
-    - zweryfikowani / niezweryfikowani
-    - usunięci (soft-deleted)
-    - aktywni w ciągu ostatnich 24h (na podstawie sesji)
+I want to build: [opisz feature]
 
-Zarządzanie użytkownikami (/admin/users)
+Think carefully. Create an implementation plan only.
+Do not write any code yet.
+Wait for my approval before implementing.
+```
 
-Zaawansowana tabela danych (data-table) z:
-- Wyszukiwaniem (po imieniu i e-mailu)
-- Sortowaniem (id, imię, e-mail, daty utworzenia/aktualizacji, ostatnie logowanie, ostatnia aktywność, 2FA, weryfikacja)
-- Filtrowaniem po dacie utworzenia (od–do)
-- Paginacją (konfigurowalna liczba na stronę)
-- Przełącznikiem kosza (widok usuniętych użytkowników)
-- Kolumnami: ostatnie logowanie, ostatnia aktywność
+---
 
-Akcje pojedyncze:
-- Tworzenie użytkownika (modal/dialog)
-- Edycja inline (imię/e-mail bezpośrednio w komórce)
-- Edycja na dedykowanej stronie (/admin/users/{user}/edit)
-- Usunięcie (soft delete) — z toastem „cofnij" (undo)
-- Przywracanie usuniętego
-- Trwałe usunięcie (force delete)
-- Weryfikacja / cofnięcie weryfikacji e-maila
-- Reset 2FA użytkownika
+## 3. Implementacja (po akceptacji planu)
 
-Akcje masowe (bulk):
-- Masowe usuwanie (soft delete)
-- Masowe przywracanie
-- Masowe trwałe usuwanie
-- Masowa weryfikacja e-maili
+```
+Approved. Implement the plan now.
+Follow all rules in CLAUDE.md and .claude/rules/.
+Write tests for every change.
+Run tests when done with: php artisan test --compact
+```
 
-Strona edycji użytkownika zawiera sekcje:
-- Profil (dane podstawowe)
-- Informacje o koncie
-- Weryfikacja e-maila
-- Bezpieczeństwo
-- Zarządzanie sesjami — lista aktywnych sesji, wygaszanie pojedynczej sesji, wygaszanie wszystkich innych sesji, wymuszenie wylogowania (force logout)
-- Danger zone (usuwanie)
+---
 
-Zabezpieczenia: admin nie może usunąć/cofnąć weryfikacji własnego konta ani wygasić własnej sesji.
+## 4. Zakończenie sesji
 
-  ---
-⚙️ Stos technologiczny
+```
+Session complete. Do the following in order:
 
-Laravel 13 · PHP 8.5 · Inertia.js v2 · React 19 · TailwindCSS v4 · Fortify (auth) · Wayfinder (typowane route'y) · Pest (testy). Sesje w bazie danych, soft deletes, śledzenie last_login_at / last_activity_at.
+## Step 1 — Update memory files
+Update .claude/CLAUDE.md and relevant .claude/rules/*.md to reflect 
+what was built in this session:
+- Add new routes, models, components, hooks
+- Remove items from "What's Not Built Yet" if completed
+- Add any new patterns or conventions discovered
+- Keep CLAUDE.md under 200 lines
 
-  ---
-⚠️ Uwaga (potencjalna luka): panel admina jest chroniony tylko przez auth + verified — nie ma sprawdzania roli/uprawnień admina (brak pola is_admin/role w modelu User). Każdy zalogowany i zweryfikowany użytkownik ma obecnie dostęp do całego panelu admina. Chcesz, żebym dodał autoryzację ról?
+## Step 2 — Run final checks
+1. php artisan test --compact
+2. vendor/bin/pint --dirty
+3. npx tsc --noEmit
+Fix any issues before committing.
+
+## Step 3 — Git commit
+Stage and commit all changes with a detailed commit message.
+
+Commit message format:
+- First line: short summary max 72 chars (imperative: "Add", "Fix", "Build")
+- Blank line
+- Body: what was built and why, bullet points
+- Blank line
+- Footer: files changed, tests added
+
+## Step 4 — Show summary
+After committing, show me:
+- Commit hash and message
+- List of files changed
+- Test results summary
+- What was updated in .claude/ memory files
+```
+
+---
+
+## Snippet — kompletny workflow w jednym miejscu
+
+Zapisz to jako plik `workflow.md` w projekcie dla własnej referencji:
+
+```markdown
+# Claude Code Workflow
+
+## START SESSION
+Use the laravel-inertia-react skill.
+Use the laravel-best-practices skill.
+Use the laravel-simplifier skill.
+
+Read CLAUDE.md and activate relevant skills.
+
+I want to build: [opisz feature]
+
+Before starting:
+1. Check existing routes with php artisan route:list
+2. Check database schema with php artisan db:show
+3. Read relevant .claude/rules/ files
+4. Propose a plan first, wait for my approval before implementing
+
+---
+
+## PLAN MODE (opcjonalnie)
+Use the laravel-inertia-react skill.
+Use the laravel-best-practices skill.
+Use the laravel-simplifier skill.
+
+Read CLAUDE.md and activate relevant skills.
+
+I want to build: [opisz feature]
+
+Think carefully. Create an implementation plan only.
+Do not write any code yet.
+Wait for my approval before implementing.
+
+---
+
+## APPROVE & IMPLEMENT
+Approved. Implement the plan now.
+Follow all rules in CLAUDE.md and .claude/rules/.
+Write tests for every change.
+Run tests when done with: php artisan test --compact
+
+---
+
+## END SESSION
+Session complete. Do the following in order:
+
+Step 1 — Update memory files
+Update .claude/CLAUDE.md and relevant .claude/rules/*.md to reflect 
+what was built in this session:
+- Add new routes, models, components, hooks
+- Remove items from "What's Not Built Yet" if completed
+- Add any new patterns or conventions discovered
+- Keep CLAUDE.md under 200 lines
+
+Step 2 — Run final checks
+1. php artisan test --compact
+2. vendor/bin/pint --dirty
+3. npx tsc --noEmit
+Fix any issues before committing.
+
+Step 3 — Git commit
+Stage and commit all changes with a detailed commit message.
+Format:
+- First line: short summary max 72 chars (imperative: Add/Fix/Build)
+- Blank line
+- Body: bullet points of what was built and why
+- Blank line
+- Footer: files changed, tests added
+
+Step 4 — Show summary
+- Commit hash and message
+- List of files changed
+- Test results summary
+- What was updated in .claude/ memory files
+```
+
+Session complete. Do the following in order:
+
+Step 1 — Update memory files
+Update .claude/CLAUDE.md and relevant .claude/rules/*.md to reflect
+what was built in this session:
+- Add new routes, models, components, hooks
+- Remove items from "What's Not Built Yet" if completed
+- Add any new patterns or conventions discovered
+- Keep CLAUDE.md under 200 lines
+
+Step 2 — Git commit
+Stage and commit all changes with a detailed commit message.
+Format:
+- First line: short summary max 72 chars (imperative: Add/Fix/Build)
+- Blank line
+- Body: bullet points of what was built and why
+- Blank line
+- Footer: files changed, tests added
+
+Step 3 — Show summary
+- Commit hash and message
+- List of files changed
+- Test results summary
+- What was updated in .claude/ memory files

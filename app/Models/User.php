@@ -61,6 +61,16 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Get the games the user created and therefore moderates.
+     *
+     * @return HasMany<Game, $this>
+     */
+    public function moderatedGames(): HasMany
+    {
+        return $this->hasMany(Game::class, 'created_by');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

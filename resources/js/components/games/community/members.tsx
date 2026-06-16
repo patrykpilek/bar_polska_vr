@@ -1,7 +1,6 @@
-import { router } from '@inertiajs/react';
 import { ChevronDown, History, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { remove } from '@/actions/App/Http/Controllers/Admin/AdminGameMembershipController';
+import { MemberIdentity } from '@/components/games/community/member-identity';
 import { RelativeDate } from '@/components/relative-date';
 import {
     AlertDialog,
@@ -26,8 +25,7 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import type { Game, GameMemberDetail, MembershipEventType } from '@/types';
-import { MemberIdentity } from './member-identity';
+import type { GameMemberDetail, MembershipEventType } from '@/types';
 
 const EVENT_LABELS: Record<MembershipEventType, string> = {
     requested: 'Wysłano prośbę',
@@ -38,31 +36,29 @@ const EVENT_LABELS: Record<MembershipEventType, string> = {
 };
 
 export function Members({
-    game,
     members,
+    onRemove,
 }: {
-    game: Game;
     members: GameMemberDetail[];
+    onRemove: (member: GameMemberDetail) => void;
 }) {
     const [removing, setRemoving] = useState<GameMemberDetail | null>(null);
 
-    function handleRemove() {
+    function confirmRemove() {
         if (!removing) {
             return;
         }
 
-        router.delete(remove([game.id, removing.id]).url, {
-            preserveScroll: true,
-            onFinish: () => setRemoving(null),
-        });
+        onRemove(removing);
+        setRemoving(null);
     }
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Members</CardTitle>
+                <CardTitle>Członkowie</CardTitle>
                 <CardDescription>
-                    Approved members of this community.
+                    Zaakceptowani członkowie tej społeczności.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -81,7 +77,7 @@ export function Members({
                                     <MemberIdentity user={member.user} />
                                     <div className="flex items-center gap-3">
                                         <span className="text-xs text-muted-foreground">
-                                            joined{' '}
+                                            dołączył{' '}
                                             <RelativeDate
                                                 value={member.joined_at}
                                             />
@@ -93,7 +89,7 @@ export function Members({
                                             onClick={() => setRemoving(member)}
                                         >
                                             <Trash2 className="mr-1 h-4 w-4" />
-                                            Remove
+                                            Usuń
                                         </Button>
                                     </div>
                                 </div>
@@ -163,7 +159,7 @@ export function Members({
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleRemove}>
+                        <AlertDialogAction onClick={confirmRemove}>
                             Usuń
                         </AlertDialogAction>
                     </AlertDialogFooter>

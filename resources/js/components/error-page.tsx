@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, type LucideIcon } from 'lucide-react';
+import { ArrowLeft  } from 'lucide-react';
+import type {LucideIcon} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface ErrorPageProps {
