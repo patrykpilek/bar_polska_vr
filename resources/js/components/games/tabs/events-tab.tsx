@@ -20,9 +20,9 @@ function EventsList({ events }: { events: GameEventFeedItem[] }) {
 
     if (events.length === 0) {
         return (
-            <div className="flex flex-col items-center gap-2 rounded-2xl border border-border py-16 text-center">
-                <CalendarClock className="size-8 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">
+            <div className="flex flex-col items-center gap-2 rounded-2xl border border-gray-200 py-16 text-center dark:border-gray-700">
+                <CalendarClock className="size-8 text-gray-600 dark:text-gray-400" />
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                     Brak nadchodzących wydarzeń.
                 </p>
             </div>
@@ -38,7 +38,7 @@ function EventsList({ events }: { events: GameEventFeedItem[] }) {
                             {index !== events.length - 1 && (
                                 <span
                                     aria-hidden="true"
-                                    className="absolute top-5 left-5 -ml-px h-full w-0.5 bg-border"
+                                    className="absolute top-5 left-5 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700"
                                 />
                             )}
 
@@ -46,23 +46,23 @@ function EventsList({ events }: { events: GameEventFeedItem[] }) {
                                 <div className="relative">
                                     <Avatar
                                         size="lg"
-                                        className="ring-8 ring-background"
+                                        className="ring-8 ring-white dark:ring-gray-900"
                                     >
                                         <AvatarFallback>
                                             {getInitials(event.author.name)}
                                         </AvatarFallback>
                                     </Avatar>
-                                    <span className="absolute -right-1 -bottom-0.5 rounded-tl bg-background px-0.5 py-px">
-                                        <Clapperboard className="size-5 text-indigo-400" />
+                                    <span className="absolute -right-1 -bottom-0.5 rounded-tl bg-white px-0.5 py-px dark:bg-gray-900">
+                                        <Clapperboard className="size-5 text-indigo-600 dark:text-indigo-400" />
                                     </span>
                                 </div>
 
                                 <div className="min-w-0 flex-1">
                                     <div className="text-sm">
-                                        <span className="font-medium text-foreground">
+                                        <span className="font-medium text-gray-900 dark:text-white">
                                             {event.author.name}
                                         </span>{' '}
-                                        <span className="text-muted-foreground">
+                                        <span className="text-gray-600 dark:text-gray-400">
                                             utworzył(a){' '}
                                             <RelativeDate
                                                 value={event.created_at}
@@ -70,17 +70,17 @@ function EventsList({ events }: { events: GameEventFeedItem[] }) {
                                         </span>
                                     </div>
 
-                                    <p className="mt-1 text-sm font-medium text-foreground">
+                                    <p className="mt-1 text-sm font-medium text-gray-900 dark:text-white">
                                         {event.title}
                                     </p>
 
                                     {event.description && (
-                                        <p className="mt-1 text-sm text-muted-foreground">
+                                        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
                                             {event.description}
                                         </p>
                                     )}
 
-                                    <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-indigo-300">
+                                    <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-indigo-600 dark:text-indigo-400">
                                         <CalendarDays className="size-4" />
                                         {formatPolishLongDateTime(
                                             event.starts_at,

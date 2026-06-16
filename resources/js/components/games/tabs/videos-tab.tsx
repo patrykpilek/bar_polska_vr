@@ -4,7 +4,7 @@ import type { Game } from '@/types';
 export function VideosTab({ game }: { game: Game }) {
     if (game.video_ids.length === 0) {
         return (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
                 Brak filmów dla tej gry.
             </p>
         );

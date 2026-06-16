@@ -104,7 +104,7 @@ export function GameTabs({
                     </SelectContent>
                 </Select>
             ) : (
-                <div className="border-b border-border">
+                <div className="border-b border-gray-200 dark:border-gray-700">
                     <nav
                         aria-label="Zakładki"
                         className="-mb-px flex space-x-6"
@@ -121,16 +121,16 @@ export function GameTabs({
                                     className={cn(
                                         'group inline-flex shrink-0 items-center border-b-2 px-1 py-4 text-sm font-medium whitespace-nowrap',
                                         current
-                                            ? 'border-indigo-400 text-indigo-400'
-                                            : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
+                                            ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
+                                            : 'border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900 dark:text-gray-400 dark:hover:border-gray-600 dark:hover:text-white',
                                     )}
                                 >
                                     <item.icon
                                         className={cn(
                                             'mr-2 -ml-0.5 size-5',
                                             current
-                                                ? 'text-indigo-400'
-                                                : 'text-muted-foreground group-hover:text-foreground',
+                                                ? 'text-indigo-600 dark:text-indigo-400'
+                                                : 'text-gray-600 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white',
                                         )}
                                     />
                                     {item.label}

@@ -41,7 +41,7 @@ const socialLinks = [
 
 export function PublicFooter() {
     return (
-        <footer className="bg-background">
+        <footer className="bg-white dark:bg-gray-900">
             <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24 lg:px-8">
                 <nav
                     aria-label="Stopka"
@@ -51,13 +51,13 @@ export function PublicFooter() {
                         <Link
                             key={item.name}
                             href={item.href}
-                            className="text-sm/6 text-muted-foreground hover:text-foreground"
+                            className="text-sm/6 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                         >
                             {item.name}
                         </Link>
                     ))}
                 </nav>
-                <div className="mt-10 border-t border-border pt-8 md:flex md:items-center md:justify-between">
+                <div className="mt-10 border-t border-gray-900/10 pt-8 md:flex md:items-center md:justify-between dark:border-white/10">
                     <div className="flex justify-center gap-x-6 md:order-2 md:justify-end">
                         {socialLinks.map(({ name, href, Icon }) => (
                             <a
@@ -65,14 +65,14 @@ export function PublicFooter() {
                                 href={href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-muted-foreground hover:text-foreground"
+                                className="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white"
                             >
                                 <span className="sr-only">{name}</span>
                                 <Icon aria-hidden="true" className="size-6" />
                             </a>
                         ))}
                     </div>
-                    <p className="mt-8 text-center text-sm/6 text-muted-foreground md:order-1 md:mt-0 md:text-left">
+                    <p className="mt-8 text-center text-sm/6 text-gray-600 md:order-1 md:mt-0 md:text-left dark:text-gray-400">
                         &copy; {new Date().getFullYear()} Bar Polska VR, All
                         rights reserved. Strona stworzona przez{' '}
                         <a

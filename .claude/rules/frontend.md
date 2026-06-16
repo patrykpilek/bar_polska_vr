@@ -59,12 +59,26 @@ Always activate wayfinder-development skill when using routes.
   `PublicFooter`. `canRegister` prop (default true) flows to header/mobile menu.
 - THEME: public pages support light + dark, driven by the global `<html>.dark`
   from `useAppearance` (toggle in header + mobile menu, `AppearanceToggle`). NO
-  forced `dark` wrapper. Style with SEMANTIC TOKENS that auto-adapt
-  (text-foreground, text-muted-foreground, bg-background, bg-card, bg-muted,
-  border-border/ring-border/divide-border) — NOT hardcoded `text-white`,
-  `bg-gray-900`, `text-gray-400`, `white/10`. Exception: white-on-accent (e.g.
-  `bg-indigo-500 text-white` buttons, `text-red-500`) stays as-is. FOUC is
-  prevented by the inline `.dark` script in `resources/views/app.blade.php`.
+  forced `dark` wrapper. The `.dark` class drives every `dark:` variant via
+  `@custom-variant dark` in app.css; FOUC is prevented by the inline `.dark`
+  script in `resources/views/app.blade.php`.
+- THEME PALETTE: public page markup uses EXPLICIT light/dark Tailwind pairs
+  (matching tailwind-ui ref `about-pages/02-with-timeline-and-stats.jsx`), NOT
+  semantic tokens. Canonical pairs: surface `bg-white dark:bg-gray-900`; subtle
+  surface/image `bg-gray-50 dark:bg-gray-800`; subtle card `bg-gray-50
+  dark:bg-white/5`; heading `text-gray-900 dark:text-white`; strong body
+  `text-gray-700 dark:text-gray-300`; muted `text-gray-600 dark:text-gray-400`;
+  border `border-gray-200 dark:border-gray-700`; hairline `border-gray-900/10
+  dark:border-white/10`; ring `ring-gray-900/10 dark:ring-white/10`; accent link
+  `text-indigo-600 dark:text-indigo-400`. EVERY element carries both a light and
+  a `dark:` class — never a dark-only or light-only color.
+- EXCEPTIONS (stay as-is): white-on-accent (`bg-indigo-500 text-white` buttons,
+  `text-red-500`), the HomeMain logo-cloud "feature band" (`bg-gray-900` + white
+  text, intentionally dark in BOTH themes per the reference), status badges
+  (amber/green, already explicit pairs), and shared `components/ui/*` primitives
+  (Button/Input/Select/Tabs/Avatar/Card) which stay token-styled internally
+  because admin/dashboard share them — so public pages are explicit-pair markup
+  wrapping token-based primitives (expected mixed result).
 - Home: `pages/Home/Index.tsx` renders `<PublicLayout><HomeMain/></PublicLayout>`.
   `HomeMain` (named export) returns a fragment, NOT `<main>` (the layout owns the
   single `<main>`). HomeHeader/HomeFooter no longer exist — folded into the

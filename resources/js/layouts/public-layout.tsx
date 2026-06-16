@@ -15,7 +15,7 @@ export default function PublicLayout({
     return (
         <>
             <Head title={title} />
-            <div className="min-h-screen bg-background text-foreground">
+            <div className="min-h-screen bg-white dark:bg-gray-900">
                 <PublicHeader canRegister={canRegister} />
                 <main className="isolate">{children}</main>
                 <PublicFooter />

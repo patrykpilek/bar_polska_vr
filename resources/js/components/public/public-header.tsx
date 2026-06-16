@@ -23,14 +23,14 @@ export function PublicHeader({ canRegister }: { canRegister: boolean }) {
                 <div className="flex lg:flex-1">
                     <Link href={home()} className="-m-1.5 p-1.5">
                         <span className="sr-only">Bar Polska VR</span>
-                        <AppLogoIcon className="h-8 w-auto text-foreground" />
+                        <AppLogoIcon className="h-8 w-auto text-gray-900 dark:text-white" />
                     </Link>
                 </div>
                 <div className="flex lg:hidden">
                     <button
                         type="button"
                         onClick={() => setMobileMenuOpen(true)}
-                        className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-foreground"
+                        className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700 dark:text-gray-200"
                     >
                         <span className="sr-only">Open main menu</span>
                         <Bars3Icon aria-hidden="true" className="size-6" />
@@ -44,8 +44,8 @@ export function PublicHeader({ canRegister }: { canRegister: boolean }) {
                             className={cn(
                                 'text-sm/6 font-semibold transition-colors',
                                 isCurrentUrl(item.href)
-                                    ? 'text-foreground'
-                                    : 'text-muted-foreground hover:text-foreground',
+                                    ? 'text-gray-900 dark:text-white'
+                                    : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white',
                             )}
                         >
                             {item.name}
@@ -57,7 +57,7 @@ export function PublicHeader({ canRegister }: { canRegister: boolean }) {
                     {auth.user ? (
                         <Link
                             href={dashboard()}
-                            className="text-sm/6 font-semibold text-foreground"
+                            className="text-sm/6 font-semibold text-gray-900 dark:text-white"
                         >
                             Twój Panel
                         </Link>
@@ -66,14 +66,14 @@ export function PublicHeader({ canRegister }: { canRegister: boolean }) {
                             {canRegister && (
                                 <Link
                                     href={register()}
-                                    className="text-sm/6 font-semibold text-foreground"
+                                    className="text-sm/6 font-semibold text-gray-900 dark:text-white"
                                 >
                                     Rejestracja
                                 </Link>
                             )}
                             <Link
                                 href={login()}
-                                className="text-sm/6 font-semibold text-foreground"
+                                className="text-sm/6 font-semibold text-gray-900 dark:text-white"
                             >
                                 Zaloguj się{' '}
                                 <span aria-hidden="true">&rarr;</span>

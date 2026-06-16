@@ -14,11 +14,15 @@ Read /tailwind-ui/README.md for available UI component patterns.
 - `app-layout.tsx` — ALL authenticated user pages
 - `admin-layout.tsx` — ALL admin panel pages
 - `PublicLayout` — wrapper for ALL public pages (Home, Games index + show).
-  Theme-responsive (light + dark): `min-h-screen bg-background text-foreground`
+  Theme-responsive (light + dark): `min-h-screen bg-white dark:bg-gray-900`
   follows the global `<html>.dark` set by the appearance toggle (NO forced
-  `dark` class anymore). Public pages + their components use semantic tokens
-  (bg-background/foreground/muted-foreground/border/card), NOT hardcoded
-  gray-900/text-white. Wraps shared `PublicHeader` + `<main>` + `PublicFooter`
+  `dark` class anymore). Public pages + their components use EXPLICIT light/dark
+  Tailwind pairs (`bg-white dark:bg-gray-900`, `text-gray-900 dark:text-white`,
+  `text-gray-600 dark:text-gray-400`, `border-gray-200 dark:border-gray-700`),
+  NOT semantic tokens — every element carries both a light and a `dark:` class.
+  See `.claude/rules/frontend.md` for the full pair table + exceptions (accent
+  buttons, the dark logo-cloud band, and shared `ui/*` primitives stay as-is).
+  Wraps shared `PublicHeader` + `<main>` + `PublicFooter`
   (components/public). Header + mobile menu include an `AppearanceToggle`
   (Sun/Moon). Header/footer reuse `publicNavItems` + `PublicMobileMenu`.
 - Home page (`/`) uses PublicLayout — `pages/Home/Index.tsx` renders
