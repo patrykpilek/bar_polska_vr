@@ -46,6 +46,9 @@ Before building a queued mailable flow → read `Jobs/SendEventInvitations.php`
 - No `alert()` / `confirm()` — use Sonner toasts + AlertDialog
 - No `DB::` — use `Model::query()` and Eloquent
 - No N+1 queries — always eager load
+- `belongsTo` to a SoftDeletes model (e.g. Game→creator/User) returns null
+  when the related row is trashed — use `withTrashed()` on eager loads when
+  display needs it (Game always has a creator row via restrictOnDelete FK)
 - Bulk routes ALWAYS before resource routes in web.php
 - Always use Form Requests for validation
 - Always use Policies for authorization

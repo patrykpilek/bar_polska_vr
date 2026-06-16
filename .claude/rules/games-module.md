@@ -51,6 +51,36 @@ Single delete: destroyMedia with model ownership check
 ## Route Collision Prevention
 games/suggest declared BEFORE {game:slug} wildcard in web.php
 
+## Public Game Index Page (Games/Index.tsx)
+- Two-section layout inside the decorative skewed hero:
+  Section 1 = first 3 games as single-column "image left / content right" cards
+  (game-list-card.tsx); Section 2 = remaining games in a 2-col grid
+  (game-grid-card.tsx). Split applies ONLY on page 1 with no search; otherwise
+  all results render in the 2-col grid. Empty state when no games.
+- GameController@index returns a ->through() DTO (NOT raw models): id, name,
+  slug, short_description, category (enum value|null), cover_url,
+  cover_thumb_url, members_count, creator{id,name,role}. Eager-loads
+  ['media','creator.roles'] + withCount('members') (no N+1).
+- creator.role = highest spatie role (admin>moderator>user, ucfirst) via
+  private GameController::creatorRoleLabel().
+- Cards show: cover, "N członków", category pill (Polish label, omitted when
+  null), title Link, short_description, creator byline (avatar+name+role).
+- Shared: components/games/game-creator-byline.tsx (Avatar+useInitials).
+  Category labels: lib/game-categories.ts (GAME_CATEGORY_LABELS/GAME_CATEGORIES).
+- Full-width live search (preserveState+replace) + Button pager. No suggest CTA.
+- Removed components: GameCard, FeaturedGames, game-list-item (superseded).
+
+## Game Category
+- GameCategory enum (app/Enums): string-backed, Polish label(), values().
+  Cases: Action/Adventure/Shooter/Rhythm/Puzzle/Sports/Simulation/Fitness/
+  Horror/Social/Other.
+- games.category nullable column, cast on Game model, in #[Fillable].
+- Validated via shared GameValidationRules::gameContentRules() (nullable
+  Rule::enum) — covers public Suggest/Update + admin Store/Update requests.
+- Editable in: Games/Suggest, Admin/Games/create-game-dialog, Admin/Games/Edit
+  (category <Select> from GAME_CATEGORIES). Set in CreateGame action + both
+  update() controllers + GameFactory.
+
 ## Public Game Show Page (Games/Show.tsx)
 - Deferred props: members, meetings, guides
 - Tabs: Description (public), rest requires membership

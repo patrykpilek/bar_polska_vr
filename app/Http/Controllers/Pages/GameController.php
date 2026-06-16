@@ -30,15 +30,30 @@ class GameController extends Controller
 
         $games = Game::query()
             ->approved()
-            ->with('media')
-            ->withCount('interestedUsers')
+            ->with(['media', 'creator' => fn ($query) => $query->withTrashed()->with('roles')])
+            ->withCount('members')
             ->when(
                 $search,
                 fn ($query) => $query->where('name', 'like', "%{$search}%")
             )
             ->orderByDesc('created_at')
             ->paginate(12)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (Game $game): array => [
+                'id' => $game->id,
+                'name' => $game->name,
+                'slug' => $game->slug,
+                'short_description' => $game->short_description,
+                'category' => $game->category?->value,
+                'cover_url' => $game->cover_url,
+                'cover_thumb_url' => $game->cover_thumb_url,
+                'members_count' => $game->members_count,
+                'creator' => [
+                    'id' => $game->creator->id,
+                    'name' => $game->creator->name,
+                    'role' => $this->creatorRoleLabel($game->creator),
+                ],
+            ]);
 
         return Inertia::render('Games/Index', [
             'games' => $games,
@@ -162,6 +177,7 @@ class GameController extends Controller
         $game->update([
             'name' => $validated['name'],
             'short_description' => $validated['short_description'] ?? null,
+            'category' => $validated['category'] ?? null,
             'full_description' => $validated['full_description'] ?? null,
             'video_links' => array_values($validated['video_links'] ?? []),
         ]);
@@ -200,5 +216,19 @@ class GameController extends Controller
         $toggleGameInterest($game, $request->user());
 
         return back();
+    }
+
+    /**
+     * Resolve the highest-privilege spatie role label for a game creator.
+     */
+    private function creatorRoleLabel(User $creator): string
+    {
+        foreach (['admin', 'moderator', 'user'] as $role) {
+            if ($creator->hasRole($role)) {
+                return ucfirst($role);
+            }
+        }
+
+        return 'User';
     }
 }

@@ -14,11 +14,21 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { GAME_CATEGORIES } from '@/lib/game-categories';
+import type { GameCategory } from '@/types/games';
 
 type SuggestFormData = {
     name: string;
     short_description: string;
+    category: GameCategory | '';
     full_description: string;
     videos: string;
     cover: File | null;
@@ -29,6 +39,7 @@ export default function Suggest() {
     const form = useForm<SuggestFormData>({
         name: '',
         short_description: '',
+        category: '',
         full_description: '',
         videos: '',
         cover: null,
@@ -94,6 +105,34 @@ export default function Suggest() {
                                 <InputError
                                     message={form.errors.short_description}
                                 />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="category">Category</Label>
+                                <Select
+                                    value={form.data.category}
+                                    onValueChange={(value) =>
+                                        form.setData(
+                                            'category',
+                                            value as GameCategory,
+                                        )
+                                    }
+                                >
+                                    <SelectTrigger id="category">
+                                        <SelectValue placeholder="Select a category" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {GAME_CATEGORIES.map((category) => (
+                                            <SelectItem
+                                                key={category.value}
+                                                value={category.value}
+                                            >
+                                                {category.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <InputError message={form.errors.category} />
                             </div>
 
                             <div className="grid gap-2">

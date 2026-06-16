@@ -11,6 +11,8 @@ paths:
   last_activity_at is computed withMax over sessions (NOT a column)
 - sessions: string PK, user_id indexed, last_activity (unix timestamp)
 - games: soft deletes, status default pending, created_by + approved_by FKs
+  created_by NOT nullable (restrictOnDelete) — every game has a creator
+  category nullable string (GameCategory enum cast); legacy rows may be null
   Index: [status, created_at]
 - game_user: interest pivot, unique [user_id, game_id]
 - game_memberships: unique [game_id, user_id], index [game_id, status]

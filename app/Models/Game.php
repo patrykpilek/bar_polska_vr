@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GameCategory;
 use App\Enums\GameStatus;
 use App\Enums\MembershipStatus;
 use Database\Factories\GameFactory;
@@ -19,7 +20,7 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-#[Fillable(['name', 'slug', 'short_description', 'full_description', 'video_links', 'status', 'created_by', 'approved_by', 'approved_at'])]
+#[Fillable(['name', 'slug', 'short_description', 'category', 'full_description', 'video_links', 'status', 'created_by', 'approved_by', 'approved_at'])]
 class Game extends Model implements HasMedia
 {
     /** @use HasFactory<GameFactory> */
@@ -275,6 +276,7 @@ class Game extends Model implements HasMedia
     {
         return [
             'video_links' => 'array',
+            'category' => GameCategory::class,
             'status' => GameStatus::class,
             'approved_at' => 'datetime',
         ];

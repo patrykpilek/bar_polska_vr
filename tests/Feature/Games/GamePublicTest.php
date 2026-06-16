@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\GameCategory;
 use App\Enums\GameStatus;
 use App\Models\Game;
 use App\Models\User;
@@ -25,6 +26,34 @@ it('shows only approved games on the public index', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('Games/Index')
             ->has('games.data', 1)
+            ->has('games.data.0.members_count')
+            ->has('games.data.0.category')
+            ->has('games.data.0.creator.role')
+        );
+});
+
+it('still renders a game whose creator was soft-deleted', function () {
+    $creator = User::factory()->create(['name' => 'Deleted Creator']);
+    Game::factory()->approved()->create(['created_by' => $creator->id]);
+    $creator->delete();
+
+    $this->get(route('games.index'))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('games.data', 1)
+            ->where('games.data.0.creator.name', 'Deleted Creator')
+            ->where('games.data.0.creator.role', 'User')
+        );
+});
+
+it('labels the creator role on the public index', function () {
+    $creator = User::factory()->create();
+    $creator->assignRole('moderator');
+    Game::factory()->approved()->create(['created_by' => $creator->id]);
+
+    $this->get(route('games.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('games.data.0.creator.role', 'Moderator')
         );
 });
 
@@ -59,6 +88,7 @@ it('lets an authenticated user suggest a game as pending', function () {
     $this->actingAs($user)
         ->post(route('games.store'), [
             'name' => 'My VR Game',
+            'category' => GameCategory::Shooter->value,
             'cover' => UploadedFile::fake()->image('cover.jpg'),
         ])
         ->assertRedirect(route('games.index'));
@@ -66,7 +96,19 @@ it('lets an authenticated user suggest a game as pending', function () {
     $game = Game::first();
 
     expect($game->status)->toBe(GameStatus::Pending)
-        ->and($game->created_by)->toBe($user->id);
+        ->and($game->created_by)->toBe($user->id)
+        ->and($game->category)->toBe(GameCategory::Shooter);
+});
+
+it('rejects an invalid category when suggesting', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('games.store'), [
+            'name' => 'X',
+            'category' => 'not-a-category',
+        ])
+        ->assertSessionHasErrors('category');
 });
 
 it('requires authentication to suggest a game', function () {

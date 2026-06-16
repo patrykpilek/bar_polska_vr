@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\GameCategory;
 use App\Enums\GameStatus;
 use App\Models\Game;
 use App\Models\User;
@@ -23,6 +24,7 @@ class GameFactory extends Factory
         return [
             'name' => fake()->unique()->catchPhrase(),
             'short_description' => fake()->sentence(),
+            'category' => fake()->randomElement(GameCategory::cases()),
             'full_description' => fake()->paragraphs(3, true),
             'video_links' => ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
             'status' => GameStatus::Pending,

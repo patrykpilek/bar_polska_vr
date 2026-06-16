@@ -1,5 +1,36 @@
 export type GameStatus = 'pending' | 'approved' | 'rejected';
 
+export type GameCategory =
+    | 'action'
+    | 'adventure'
+    | 'shooter'
+    | 'rhythm'
+    | 'puzzle'
+    | 'sports'
+    | 'simulation'
+    | 'fitness'
+    | 'horror'
+    | 'social'
+    | 'other';
+
+export type GameCardCreator = {
+    id: number;
+    name: string;
+    role: string;
+};
+
+export type PublicGameCard = {
+    id: number;
+    name: string;
+    slug: string;
+    short_description: string | null;
+    category: GameCategory | null;
+    cover_url: string | null;
+    cover_thumb_url: string | null;
+    members_count: number;
+    creator: GameCardCreator;
+};
+
 export type GameMedia = {
     id: number;
     url: string;
@@ -135,6 +166,7 @@ export type Game = {
     name: string;
     slug: string;
     short_description: string | null;
+    category?: GameCategory | null;
     full_description: string | null;
     cover_url: string | null;
     cover_thumb_url: string | null;

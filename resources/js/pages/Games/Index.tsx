@@ -1,29 +1,27 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { router } from '@inertiajs/react';
 import { useState } from 'react';
-import { FeaturedGames } from '@/components/games/featured-games';
-import { GameCard } from '@/components/games/game-card';
+import { GameGridCard } from '@/components/games/game-grid-card';
+import { GameListCard } from '@/components/games/game-list-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import PublicLayout from '@/layouts/public-layout';
-import { index as gamesIndex, suggest } from '@/routes/games';
-import type { Game, PaginatedData } from '@/types';
+import { index as gamesIndex } from '@/routes/games';
+import type { PaginatedData } from '@/types';
+import type { PublicGameCard } from '@/types/games';
 
 interface Props {
-    games: PaginatedData<Game>;
+    games: PaginatedData<PublicGameCard>;
     filters: {
         search: string | null;
     };
 }
 
 export default function Index({ games, filters }: Props) {
-    const { auth } = usePage().props;
     const [search, setSearch] = useState(filters.search ?? '');
 
-    const showFeatured =
-        !filters.search && games.current_page === 1 && games.data.length > 0;
-    const featured = showFeatured ? games.data.slice(0, 2) : [];
-    const gridGames = showFeatured ? games.data.slice(2) : games.data;
+    const isHero = games.current_page === 1 && !filters.search;
+    const heroGames = isHero ? games.data.slice(0, 3) : [];
+    const gridGames = isHero ? games.data.slice(3) : games.data;
 
     function handleSearch(value: string) {
         setSearch(value);
@@ -51,63 +49,45 @@ export default function Index({ games, filters }: Props) {
                 />
                 <div className="mx-auto max-w-7xl px-6 py-32 sm:py-40 lg:px-8">
                     <div className="mx-auto max-w-2xl lg:max-w-4xl">
-                        <div className="flex flex-wrap items-end justify-between gap-4">
-                            <div>
-                                <h2 className="text-4xl font-semibold tracking-tight text-pretty text-white sm:text-5xl">
-                                    Gry VR
-                                </h2>
-                                <p className="mt-2 text-lg/8 text-gray-400">
-                                    Odkrywaj gry VR, zaznaczaj zainteresowanie i
-                                    znajdź ludzi do wspólnej gry.
-                                </p>
-                            </div>
-                            {auth.user && (
-                                <Link
-                                    href={suggest()}
-                                    className="inline-flex items-center rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-                                >
-                                    <Plus className="mr-2 size-4" />
-                                    Zaproponuj grę
-                                </Link>
-                            )}
-                        </div>
+                        <h2 className="text-4xl font-semibold tracking-tight text-pretty text-white sm:text-5xl">
+                            Gry VR
+                        </h2>
+                        <p className="mt-2 text-lg/8 text-gray-400">
+                            Odkrywaj gry VR, zaznaczaj zainteresowanie i znajdź
+                            ludzi do wspólnej gry.
+                        </p>
 
                         <div className="mt-10">
                             <Input
                                 placeholder="Szukaj gier..."
                                 value={search}
                                 onChange={(e) => handleSearch(e.target.value)}
-                                className="max-w-sm"
+                                className="w-full"
                             />
                         </div>
 
-                        {featured.length > 0 && (
-                            <FeaturedGames games={featured} />
+                        {games.data.length === 0 && (
+                            <div className="mt-16 rounded-2xl border border-white/10 py-16 text-center">
+                                <p className="text-gray-400">
+                                    Nie znaleziono gier.
+                                </p>
+                            </div>
                         )}
 
-                        {gridGames.length > 0 ? (
-                            <div className="mt-16 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-3">
-                                {gridGames.map((game) => (
-                                    <GameCard key={game.id} game={game} />
+                        {heroGames.length > 0 && (
+                            <div className="mt-16 space-y-20 lg:mt-20">
+                                {heroGames.map((game) => (
+                                    <GameListCard key={game.id} game={game} />
                                 ))}
                             </div>
-                        ) : (
-                            featured.length === 0 && (
-                                <div className="mt-16 rounded-2xl border border-white/10 py-16 text-center">
-                                    <p className="text-gray-400">
-                                        Nie znaleziono gier.
-                                    </p>
-                                    {auth.user && (
-                                        <Link
-                                            href={suggest()}
-                                            className="mt-4 inline-flex items-center rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-400"
-                                        >
-                                            <Plus className="mr-2 size-4" />
-                                            Zaproponuj grę
-                                        </Link>
-                                    )}
-                                </div>
-                            )
+                        )}
+
+                        {gridGames.length > 0 && (
+                            <div className="mt-16 grid grid-cols-1 gap-x-8 gap-y-16 lg:mt-20 lg:grid-cols-2">
+                                {gridGames.map((game) => (
+                                    <GameGridCard key={game.id} game={game} />
+                                ))}
+                            </div>
                         )}
 
                         {games.last_page > 1 && (

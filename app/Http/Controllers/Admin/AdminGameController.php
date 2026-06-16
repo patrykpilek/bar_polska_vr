@@ -129,6 +129,7 @@ class AdminGameController extends Controller
         $game->update([
             'name' => $validated['name'],
             'short_description' => $validated['short_description'] ?? null,
+            'category' => $validated['category'] ?? null,
             'full_description' => $validated['full_description'] ?? null,
             'video_links' => array_values($validated['video_links'] ?? []),
         ]);

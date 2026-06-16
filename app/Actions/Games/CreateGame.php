@@ -13,7 +13,7 @@ class CreateGame
     /**
      * Persist a new game from validated input along with its media.
      *
-     * @param  array{name: string, short_description?: ?string, full_description?: ?string, video_links?: array<int, string>, cover?: ?UploadedFile, gallery?: array<int, UploadedFile>}  $data
+     * @param  array{name: string, short_description?: ?string, category?: ?string, full_description?: ?string, video_links?: array<int, string>, cover?: ?UploadedFile, gallery?: array<int, UploadedFile>}  $data
      */
     public function __invoke(array $data, User $creator, GameStatus $status, ?User $approver = null): Game
     {
@@ -23,6 +23,7 @@ class CreateGame
             $game->forceFill([
                 'name' => $data['name'],
                 'short_description' => $data['short_description'] ?? null,
+                'category' => $data['category'] ?? null,
                 'full_description' => $data['full_description'] ?? null,
                 'video_links' => array_values($data['video_links'] ?? []),
                 'status' => $status,

@@ -18,12 +18,22 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { GAME_CATEGORIES } from '@/lib/game-categories';
+import type { GameCategory } from '@/types/games';
 
 type GameFormData = {
     name: string;
     short_description: string;
+    category: GameCategory | '';
     full_description: string;
     videos: string;
     cover: File | null;
@@ -36,6 +46,7 @@ export function CreateGameDialog() {
     const form = useForm<GameFormData>({
         name: '',
         short_description: '',
+        category: '',
         full_description: '',
         videos: '',
         cover: null,
@@ -119,6 +130,31 @@ export function CreateGameDialog() {
                             }
                         />
                         <InputError message={form.errors.short_description} />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="create-category">Category</Label>
+                        <Select
+                            value={form.data.category}
+                            onValueChange={(value) =>
+                                form.setData('category', value as GameCategory)
+                            }
+                        >
+                            <SelectTrigger id="create-category">
+                                <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {GAME_CATEGORIES.map((category) => (
+                                    <SelectItem
+                                        key={category.value}
+                                        value={category.value}
+                                    >
+                                        {category.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <InputError message={form.errors.category} />
                     </div>
 
                     <div className="grid gap-2">

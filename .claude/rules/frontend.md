@@ -19,6 +19,7 @@ paths:
 - youtube-embed.tsx — nocookie privacy-friendly iframe
 - image-gallery.tsx — grid + dialog lightbox
 - alert-error.tsx — deduped error string list
+- games/game-creator-byline.tsx — creator avatar (useInitials) + name + role
 
 ## TypeScript Rules
 - Strict mode, no any types ever
@@ -57,3 +58,5 @@ Always activate wayfinder-development skill when using routes.
   ("Poniedziałek, 14 lipca 2025, godz. 10:00", date-fns pl locale)
 - lib/export-csv.ts — CSV build/download for admin tables
 - lib/session-display.tsx — session metadata display helper
+- lib/game-categories.ts — GAME_CATEGORY_LABELS (Polish) + GAME_CATEGORIES
+  (Select options); mirrors PHP GameCategory enum

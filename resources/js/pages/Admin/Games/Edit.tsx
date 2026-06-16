@@ -28,10 +28,18 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useFlash } from '@/hooks/use-flash';
 import AdminLayout from '@/layouts/admin-layout';
+import { GAME_CATEGORIES } from '@/lib/game-categories';
 import { dashboard as dashboardIndex } from '@/routes/admin';
 import { index as gamesIndex } from '@/routes/admin/games';
 import type {
@@ -40,6 +48,7 @@ import type {
     GameMemberDetail,
     PendingMembership,
 } from '@/types';
+import type { GameCategory } from '@/types/games';
 
 interface Props {
     game: Game;
@@ -51,6 +60,7 @@ type EditFormData = {
     _method: 'put';
     name: string;
     short_description: string;
+    category: GameCategory | '';
     full_description: string;
     videos: string;
     cover: File | null;
@@ -70,6 +80,7 @@ export default function Edit({ game, pendingMemberships, members }: Props) {
         _method: 'put',
         name: game.name,
         short_description: game.short_description ?? '',
+        category: game.category ?? '',
         full_description: game.full_description ?? '',
         videos: (game.video_links ?? []).join('\n'),
         cover: null,
@@ -207,6 +218,36 @@ export default function Edit({ game, pendingMemberships, members }: Props) {
                                     />
                                     <InputError
                                         message={form.errors.short_description}
+                                    />
+                                </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="category">Category</Label>
+                                    <Select
+                                        value={form.data.category}
+                                        onValueChange={(value) =>
+                                            form.setData(
+                                                'category',
+                                                value as GameCategory,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger id="category">
+                                            <SelectValue placeholder="Select a category" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {GAME_CATEGORIES.map((category) => (
+                                                <SelectItem
+                                                    key={category.value}
+                                                    value={category.value}
+                                                >
+                                                    {category.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <InputError
+                                        message={form.errors.category}
                                     />
                                 </div>
 

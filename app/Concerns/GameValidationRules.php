@@ -2,7 +2,9 @@
 
 namespace App\Concerns;
 
+use App\Enums\GameCategory;
 use App\Rules\YoutubeUrl;
+use Illuminate\Validation\Rule;
 
 trait GameValidationRules
 {
@@ -16,6 +18,7 @@ trait GameValidationRules
         return [
             'name' => ['required', 'string', 'max:255'],
             'short_description' => ['nullable', 'string', 'max:500'],
+            'category' => ['nullable', Rule::enum(GameCategory::class)],
             'full_description' => ['nullable', 'string'],
             'video_links' => ['nullable', 'array', 'max:10'],
             'video_links.*' => ['string', new YoutubeUrl],
