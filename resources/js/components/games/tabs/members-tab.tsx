@@ -40,57 +40,62 @@ function MembersList({
         );
     }
 
-    const preview = members.slice(0, 8);
+    const preview = members.slice(0, 5);
     const remaining = count - preview.length;
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-8">
             <div className="flex items-center gap-4">
-                <AvatarGroup>
+                <AvatarGroup className="*:data-[slot=avatar]:ring-gray-900">
                     {preview.map((member) => (
-                        <Avatar key={member.id}>
+                        <Avatar key={member.id} size="lg">
                             <AvatarFallback>
                                 {getInitials(member.name)}
                             </AvatarFallback>
                         </Avatar>
                     ))}
                     {remaining > 0 && (
-                        <AvatarGroupCount>+{remaining}</AvatarGroupCount>
+                        <AvatarGroupCount className="ring-gray-900">
+                            +{remaining}
+                        </AvatarGroupCount>
                     )}
                 </AvatarGroup>
-                <span className="text-sm text-muted-foreground">
-                    {count} członków
-                </span>
+                <span className="text-sm text-gray-400">{count} członków</span>
             </div>
 
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {members.map((member) => (
-                    <li
+                    <div
                         key={member.id}
-                        className="flex items-center gap-3 rounded-lg border border-white/10 px-3 py-2"
+                        className="flex items-center gap-3 rounded-lg border border-white/10 bg-gray-800/50 px-4 py-3 transition-colors hover:border-white/25"
                     >
-                        <Avatar size="sm">
+                        <Avatar size="lg" className="shrink-0">
                             <AvatarFallback>
                                 {getInitials(member.name)}
                             </AvatarFallback>
                         </Avatar>
-                        <span className="text-sm text-foreground">
-                            {member.name}
-                        </span>
-                    </li>
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-white">
+                                {member.name}
+                            </p>
+                            <p className="truncate text-sm text-gray-400">
+                                {member.is_moderator ? 'Moderator' : 'Członek'}
+                            </p>
+                        </div>
+                    </div>
                 ))}
-            </ul>
+            </div>
         </div>
     );
 }
 
 function MembersSkeleton() {
     return (
-        <div className="space-y-6">
+        <div className="space-y-8">
             <Skeleton className="h-10 w-48" />
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {Array.from({ length: 4 }).map((_, index) => (
-                    <Skeleton key={index} className="h-12 w-full rounded-lg" />
+                    <Skeleton key={index} className="h-16 w-full rounded-lg" />
                 ))}
             </div>
         </div>

@@ -3,6 +3,7 @@
 namespace App\Actions\Games;
 
 use App\Enums\GameStatus;
+use App\Enums\MembershipStatus;
 use App\Models\Game;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -38,6 +39,18 @@ class CreateGame
 
             foreach ($data['gallery'] ?? [] as $image) {
                 $game->addMedia($image)->toMediaCollection('gallery');
+            }
+
+            if ($status === GameStatus::Approved) {
+                $game->memberships()->firstOrCreate(
+                    ['user_id' => $creator->id],
+                    [
+                        'status' => MembershipStatus::Approved,
+                        'requested_at' => now(),
+                        'approved_at' => now(),
+                        'approved_by' => $approver?->id,
+                    ],
+                );
             }
 
             return $game;

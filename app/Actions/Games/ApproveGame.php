@@ -3,6 +3,7 @@
 namespace App\Actions\Games;
 
 use App\Enums\GameStatus;
+use App\Enums\MembershipStatus;
 use App\Models\Game;
 use App\Models\User;
 
@@ -24,6 +25,16 @@ class ApproveGame
             'approved_by' => $approver->id,
             'approved_at' => now(),
         ])->save();
+
+        $game->memberships()->firstOrCreate(
+            ['user_id' => $game->created_by],
+            [
+                'status' => MembershipStatus::Approved,
+                'requested_at' => now(),
+                'approved_at' => now(),
+                'approved_by' => $approver->id,
+            ],
+        );
 
         return true;
     }

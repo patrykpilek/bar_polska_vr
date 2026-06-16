@@ -1,4 +1,13 @@
 import { usePage } from '@inertiajs/react';
+import {
+    BookOpen,
+    CalendarDays,
+    FileText,
+    Film,
+    Images,
+    Users,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import {
     Select,
@@ -7,30 +16,35 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
 import type {
     Game,
+    GameEventFeedItem,
     GameGuide,
     GameMedia,
-    GameMeeting,
     GameMember,
 } from '@/types';
 import { DescriptionTab } from './tabs/description-tab';
+import { EventsTab } from './tabs/events-tab';
 import { GalleryTab } from './tabs/gallery-tab';
 import { GuidesTab } from './tabs/guides-tab';
-import { MeetingsTab } from './tabs/meetings-tab';
 import { MembersTab } from './tabs/members-tab';
 import { VideosTab } from './tabs/videos-tab';
 
 const TABS = [
-    { value: 'description', label: 'Opis' },
-    { value: 'meetings', label: 'Spotkania' },
-    { value: 'gallery', label: 'Galeria' },
-    { value: 'videos', label: 'Filmy' },
-    { value: 'members', label: 'Członkowie' },
-    { value: 'guides', label: 'Poradniki' },
-] as const;
+    { value: 'description', label: 'Opis', icon: FileText },
+    { value: 'meetings', label: 'Spotkania', icon: CalendarDays },
+    { value: 'gallery', label: 'Galeria', icon: Images },
+    { value: 'videos', label: 'Filmy', icon: Film },
+    { value: 'members', label: 'Członkowie', icon: Users },
+    { value: 'guides', label: 'Poradniki', icon: BookOpen },
+] as const satisfies ReadonlyArray<{
+    value: string;
+    label: string;
+    icon: LucideIcon;
+}>;
 
 type TabValue = (typeof TABS)[number]['value'];
 
@@ -42,13 +56,13 @@ export function GameTabs({
     game,
     gallery,
     members,
-    meetings,
+    events,
     guides,
 }: {
     game: Game;
     gallery: GameMedia[];
     members?: GameMember[];
-    meetings?: GameMeeting[];
+    events?: GameEventFeedItem[];
     guides?: GameGuide[];
 }) {
     const page = usePage();
@@ -90,14 +104,40 @@ export function GameTabs({
                     </SelectContent>
                 </Select>
             ) : (
-                <div className="overflow-x-auto">
-                    <TabsList variant="line">
-                        {TABS.map((item) => (
-                            <TabsTrigger key={item.value} value={item.value}>
-                                {item.label}
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
+                <div className="border-b border-white/10">
+                    <nav
+                        aria-label="Zakładki"
+                        className="-mb-px flex space-x-6"
+                    >
+                        {TABS.map((item) => {
+                            const current = item.value === tab;
+
+                            return (
+                                <button
+                                    key={item.value}
+                                    type="button"
+                                    onClick={() => handleChange(item.value)}
+                                    aria-current={current ? 'page' : undefined}
+                                    className={cn(
+                                        'group inline-flex shrink-0 items-center border-b-2 px-1 py-4 text-sm font-medium whitespace-nowrap',
+                                        current
+                                            ? 'border-indigo-400 text-indigo-400'
+                                            : 'border-transparent text-gray-400 hover:border-white/20 hover:text-gray-200',
+                                    )}
+                                >
+                                    <item.icon
+                                        className={cn(
+                                            'mr-2 -ml-0.5 size-5',
+                                            current
+                                                ? 'text-indigo-400'
+                                                : 'text-gray-500 group-hover:text-gray-400',
+                                        )}
+                                    />
+                                    {item.label}
+                                </button>
+                            );
+                        })}
+                    </nav>
                 </div>
             )}
 
@@ -105,7 +145,7 @@ export function GameTabs({
                 <DescriptionTab game={game} />
             </TabsContent>
             <TabsContent value="meetings">
-                <MeetingsTab meetings={meetings} />
+                <EventsTab events={events} />
             </TabsContent>
             <TabsContent value="gallery">
                 <GalleryTab gallery={gallery} />

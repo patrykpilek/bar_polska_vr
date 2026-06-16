@@ -4,9 +4,9 @@ import { useFlash } from '@/hooks/use-flash';
 import PublicLayout from '@/layouts/public-layout';
 import type {
     Game,
+    GameEventFeedItem,
     GameGuide,
     GameMedia,
-    GameMeeting,
     GameMember,
     GameMembership,
 } from '@/types';
@@ -16,7 +16,7 @@ interface Props {
     gallery: GameMedia[];
     membership: GameMembership;
     members?: GameMember[];
-    meetings?: GameMeeting[];
+    events?: GameEventFeedItem[];
     guides?: GameGuide[];
 }
 
@@ -25,7 +25,7 @@ export default function Show({
     gallery,
     membership,
     members,
-    meetings,
+    events,
     guides,
 }: Props) {
     useFlash();
@@ -39,7 +39,7 @@ export default function Show({
                         game={game}
                         gallery={gallery}
                         members={members}
-                        meetings={meetings}
+                        events={events}
                         guides={guides}
                     />
                 </div>

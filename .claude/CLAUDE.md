@@ -53,6 +53,9 @@ Before building a queued mailable flow → read `Jobs/SendEventInvitations.php`
 - Always use Form Requests for validation
 - Always use Policies for authorization
 - Every change needs a test
+- A game's creator is always an approved member (the moderator): both
+  ApproveGame and CreateGame(status=Approved) firstOrCreate that membership,
+  so members_count/members include them. Never re-add it manually.
 
 ## Game Events (built — see .claude/rules/events.md)
 - Per-game events with email RSVP. Moderators CRUD events under
@@ -60,6 +63,8 @@ Before building a queued mailable flow → read `Jobs/SendEventInvitations.php`
   RSVP yes/no via tokenised public link (events/rsvp/{token}, no auth).
 - Models GameEvent + GameEventRsvp; enums GameEventStatus, RsvpResponse.
 - Member dashboard cards show upcoming events with inline RSVP buttons.
+- Public game Show page "Spotkania" tab shows upcoming PUBLISHED events as a
+  feed (events-tab.tsx); see .claude/rules/games-module.md.
 
 ## What's Not Built Yet
 - Meetings CRUD (model exists, no UI)

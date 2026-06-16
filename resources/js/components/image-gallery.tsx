@@ -11,23 +11,27 @@ export function ImageGallery({ images }: { images: GameMedia[] }) {
 
     return (
         <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+            <ul
+                role="list"
+                className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6"
+            >
                 {images.map((image) => (
-                    <button
-                        key={image.id}
-                        type="button"
-                        onClick={() => setActive(image)}
-                        className="group overflow-hidden rounded-lg border"
-                    >
-                        <img
-                            src={image.thumb_url ?? image.url}
-                            alt=""
-                            loading="lazy"
-                            className="aspect-video w-full object-cover transition-transform group-hover:scale-105"
-                        />
-                    </button>
+                    <li key={image.id}>
+                        <button
+                            type="button"
+                            onClick={() => setActive(image)}
+                            className="group block w-full overflow-hidden rounded-lg bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+                        >
+                            <img
+                                src={image.thumb_url ?? image.url}
+                                alt=""
+                                loading="lazy"
+                                className="aspect-10/7 w-full rounded-lg object-cover outline -outline-offset-1 outline-white/10 transition-opacity group-hover:opacity-75"
+                            />
+                        </button>
+                    </li>
                 ))}
-            </div>
+            </ul>
 
             <Dialog
                 open={!!active}

@@ -1,7 +1,10 @@
 <?php
 
+use App\Actions\Games\ApproveGame;
 use App\Enums\GameCategory;
 use App\Enums\GameStatus;
+use App\Enums\MembershipStatus;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Game;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -72,6 +75,38 @@ it('shows an approved game', function () {
             ->component('Games/Show')
             ->where('game.slug', $game->slug)
         );
+});
+
+it('counts the creator as a member and flags them as moderator', function () {
+    Storage::fake('public');
+    $game = Game::factory()->pending()->withCover()->create();
+    $regular = User::factory()->create(['name' => 'Regular Member']);
+
+    app(ApproveGame::class)($game, User::factory()->create());
+    $game->memberships()->create([
+        'user_id' => $regular->id,
+        'status' => MembershipStatus::Approved,
+        'requested_at' => now(),
+        'approved_at' => now(),
+    ]);
+
+    $this->get(route('games.show', $game))
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page->where('game.members_count', 2));
+
+    $members = $this->get(route('games.show', $game), [
+        'X-Inertia' => true,
+        'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(request()),
+        'X-Inertia-Partial-Component' => 'Games/Show',
+        'X-Inertia-Partial-Data' => 'members',
+    ])->json('props.members');
+
+    $creatorRow = collect($members)->firstWhere('id', $game->created_by);
+    $regularRow = collect($members)->firstWhere('id', $regular->id);
+
+    expect($members)->toHaveCount(2)
+        ->and($creatorRow['is_moderator'])->toBeTrue()
+        ->and($regularRow['is_moderator'])->toBeFalse();
 });
 
 it('lets the creator view their own pending game', function () {

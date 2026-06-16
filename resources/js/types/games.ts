@@ -49,7 +49,9 @@ export type GameMembership = {
     status: MembershipStatus;
 };
 
-export type GameMember = GameUserSummary;
+export type GameMember = GameUserSummary & {
+    is_moderator: boolean;
+};
 
 export type MembershipEventType =
     | 'requested'
@@ -91,6 +93,15 @@ export type GameMeeting = {
     location: string | null;
     url: string | null;
     capacity: number | null;
+};
+
+export type GameEventFeedItem = {
+    id: number;
+    title: string;
+    description: string | null;
+    starts_at: string;
+    created_at: string;
+    author: GameUserSummary;
 };
 
 export type GameGuide = {

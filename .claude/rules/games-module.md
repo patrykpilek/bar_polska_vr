@@ -30,6 +30,16 @@ Non-approved games 404 unless owner or permitted user.
 3. Every transition logged to game_membership_events (append-only)
 4. use-membership hook: guest | none | pending | member states
 
+## Creator Is A Member (the moderator)
+- When a game becomes approved the creator gets an approved game_memberships
+  row, so they are always counted/listed as a member. Created in BOTH approval
+  paths: ApproveGame (pending→approved) and CreateGame when status=Approved
+  (admin direct create). Both use firstOrCreate (idempotent on re-approve).
+- Backfill migration 2026_06_16_144259 added the row for pre-existing approved
+  games. members_count (withCount/loadCount('members')) now includes the creator.
+- Show page members DTO includes is_moderator (member.id === game.created_by);
+  frontend labels Moderator vs Członek.
+
 ## Per-Game Moderator
 NOT a spatie role — identified by Game.created_by === user
 OR user has games.update permission (admin/system moderator)
@@ -82,10 +92,25 @@ games/suggest declared BEFORE {game:slug} wildcard in web.php
   update() controllers + GameFactory.
 
 ## Public Game Show Page (Games/Show.tsx)
-- Deferred props: members, meetings, guides
-- Tabs: Description (public), rest requires membership
-- Components: components/games/tabs/*, components/games/community/*
-- Skeletons: games/community/community-skeleton
+- Deferred props: members, events, guides
+- Tabs (game-tabs.tsx): desktop = custom <nav> matching Tailwind UI ref
+  02-tabs-with-underline-and-icons (border-b-2 indigo-400 active + lucide icon),
+  buttons call handleChange; content still via Radix <Tabs value>/<TabsContent>.
+  <Select> on mobile; ?tab= deep-link sync via replaceState. Order Opis/
+  Spotkania/Galeria/Filmy/Członkowie/Poradniki.
+- Spotkania (events-tab.tsx): vertical timeline feed (Tailwind UI feed ref 03)
+  of upcoming PUBLISHED GameEvents (->published()->upcoming()). Each item:
+  creator avatar (GameEvent.creator, eager-loaded withTrashed) + Clapperboard
+  cinema badge + RelativeDate(created_at) + formatPolishLongDateTime(starts_at).
+  Deferred prop is `events` (NOT meetings); DTO id/title/description/starts_at/
+  created_at/author{id,name}. Type GameEventFeedItem in types/games.ts.
+  Test: GameEventShowTest. (GameMeeting model/feed is no longer surfaced here.)
+- Galeria: image-gallery.tsx = image-only grid, 2 per row (aspect-10/7),
+  reusing its own Dialog lightbox (thumb in grid, web url enlarged).
+- Członkowie (members-tab.tsx): AvatarGroup (max 5 + overflow) + {count} członków,
+  then horizontal role cards (Moderator/Członek via member.is_moderator).
+- meeting-card.tsx is now UNUSED (superseded by the feed) — left in place.
+- Skeletons: games/community/community-skeleton, plus per-tab skeletons
 
 ## Enums
 - GameStatus: Pending/Approved/Rejected (label(), badgeVariant(), values())

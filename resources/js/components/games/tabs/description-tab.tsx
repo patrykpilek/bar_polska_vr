@@ -12,7 +12,7 @@ export function DescriptionTab({ game }: { game: Game }) {
 
     return (
         <div className="max-w-3xl">
-            <Markdown content={game.full_description} />
+            <Markdown content={game.full_description} className="text-white" />
         </div>
     );
 }

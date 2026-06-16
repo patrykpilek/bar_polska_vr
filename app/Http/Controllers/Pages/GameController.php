@@ -10,8 +10,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Games\SuggestGameRequest;
 use App\Http\Requests\Games\UpdateGameRequest;
 use App\Models\Game;
+use App\Models\GameEvent;
 use App\Models\GameGuide;
-use App\Models\GameMeeting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -100,19 +100,24 @@ class GameController extends Controller
                 ->map(fn (User $member): array => [
                     'id' => $member->id,
                     'name' => $member->name,
+                    'is_moderator' => $member->id === $game->created_by,
                 ])
                 ->values()),
-            'meetings' => Inertia::defer(fn () => $game->meetings()
+            'events' => Inertia::defer(fn () => $game->events()
+                ->published()
                 ->upcoming()
+                ->with(['creator' => fn ($query) => $query->withTrashed()])
                 ->get()
-                ->map(fn (GameMeeting $meeting): array => [
-                    'id' => $meeting->id,
-                    'title' => $meeting->title,
-                    'description' => $meeting->description,
-                    'starts_at' => $meeting->starts_at?->toIso8601String(),
-                    'location' => $meeting->location,
-                    'url' => $meeting->url,
-                    'capacity' => $meeting->capacity,
+                ->map(fn (GameEvent $event): array => [
+                    'id' => $event->id,
+                    'title' => $event->title,
+                    'description' => $event->description,
+                    'starts_at' => $event->starts_at?->toIso8601String(),
+                    'created_at' => $event->created_at?->toIso8601String(),
+                    'author' => [
+                        'id' => $event->creator->id,
+                        'name' => $event->creator->name,
+                    ],
                 ])
                 ->values()),
             'guides' => Inertia::defer(fn () => $game->guides()
