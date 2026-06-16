@@ -1,15 +1,17 @@
-import { LockKeyhole } from 'lucide-react';
-import ErrorPage from '@/components/error-page';
+import { Head } from '@inertiajs/react';
+import ErrorLayout from '@/layouts/error-layout';
 import { login } from '@/routes';
 
 export default function Error401() {
     return (
-        <ErrorPage
-            status="401"
-            title="Unauthorized"
-            description="You need to sign in to access this page."
-            icon={LockKeyhole}
-            action={{ label: 'Sign In', href: login().url }}
-        />
+        <>
+            <Head title="Unauthorized" />
+            <ErrorLayout
+                code={401}
+                title="Brak autoryzacji"
+                description="Musisz się zalogować, aby uzyskać dostęp do tej strony."
+                extraLinks={[{ label: 'Zaloguj się', href: login().url }]}
+            />
+        </>
     );
 }

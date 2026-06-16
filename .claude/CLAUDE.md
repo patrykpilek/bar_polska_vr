@@ -28,6 +28,17 @@ Read /tailwind-ui/README.md for available UI component patterns.
 - Home page (`/`) uses PublicLayout — `pages/Home/Index.tsx` renders
   `<PublicLayout><HomeMain/></PublicLayout>` (HomeMain root is a fragment, not
   `<main>`, since the layout supplies it). Controller renders `Home/Index`.
+- `error-layout.tsx` — shared split-with-image layout for ALL error pages
+  (`pages/errors/{401,403,404,500,503}.tsx`; codes whitelisted in
+  `bootstrap/app.php`). Preview locally at `/error/{code}` (web.php renders the
+  Inertia page directly, so 500 shows even with APP_DEBUG=true). Props
+  `code/title/description/
+  extraLinks?`. Left panel = AppLogoIcon + code + Polish title/description +
+  home link + footer nav (Strona główna + Przeglądaj gry + extraLinks); fixed
+  top-right `AppearanceToggle`. Right panel = full-height image swapped via
+  CSS (`block dark:hidden` / `hidden dark:block`), served from
+  `/storage/images/errors/error-{light,dark}.jpg` with `placeholder.svg`
+  onError fallback. Rendered by `bootstrap/app.php` exception handler.
 
 ## Before Starting Any Task
 1. Check `.claude/rules/` — relevant rules load automatically

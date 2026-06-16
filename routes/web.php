@@ -9,6 +9,15 @@ use App\Http\Controllers\Pages\GameMembershipManagementController;
 use App\Http\Controllers\Pages\HomeController;
 use App\Http\Controllers\Public\RsvpController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+if (app()->environment('local')) {
+    foreach ([401, 403, 404, 500, 503] as $previewErrorCode) {
+        Route::get("/error/{$previewErrorCode}", fn () => Inertia::render("errors/{$previewErrorCode}")
+            ->toResponse(request())
+            ->setStatusCode($previewErrorCode));
+    }
+}
 
 Route::get('/', HomeController::class)->name('home');
 

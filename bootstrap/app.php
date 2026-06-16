@@ -51,7 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 default => 500,
             };
 
-            if (! in_array($status, [401, 403, 404, 500], true)) {
+            if (! in_array($status, [401, 403, 404, 500, 503], true)) {
                 return null;
             }
 

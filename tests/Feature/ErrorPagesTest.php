@@ -40,6 +40,14 @@ it('renders the custom 500 page without leaking the exception message in product
     expect($response->getContent())->not->toContain('secret database failure');
 });
 
+it('renders the custom 503 page with the correct status', function () {
+    Route::middleware('web')->get('/__test/503', fn () => abort(503));
+
+    $this->get('/__test/503')
+        ->assertStatus(503)
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('errors/503'));
+});
+
 it('shows the custom 404 page to unauthenticated users', function () {
     $this->get('/a-route-that-does-not-exist')
         ->assertNotFound()
