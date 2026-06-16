@@ -1,12 +1,15 @@
 import { Bars3Icon } from '@heroicons/react/24/outline';
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { cn } from '@/lib/utils';
 import { dashboard, home, login, register } from '@/routes';
 import { PublicMobileMenu } from './public-mobile-menu';
 import { publicNavItems } from './public-nav';
 
 export function PublicHeader({ canRegister }: { canRegister: boolean }) {
     const { auth, logoMain } = usePage().props;
+    const { isCurrentUrl } = useCurrentUrl();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     return (
@@ -36,25 +39,20 @@ export function PublicHeader({ canRegister }: { canRegister: boolean }) {
                     </button>
                 </div>
                 <div className="hidden lg:flex lg:gap-x-12">
-                    {publicNavItems.map((item) =>
-                        item.href === '#' ? (
-                            <a
-                                key={item.name}
-                                href={item.href}
-                                className="text-sm/6 font-semibold text-white"
-                            >
-                                {item.name}
-                            </a>
-                        ) : (
-                            <Link
-                                key={item.name}
-                                href={item.href}
-                                className="text-sm/6 font-semibold text-white"
-                            >
-                                {item.name}
-                            </Link>
-                        ),
-                    )}
+                    {publicNavItems.map((item) => (
+                        <Link
+                            key={item.name}
+                            href={item.href}
+                            className={cn(
+                                'text-sm/6 font-semibold transition-colors',
+                                isCurrentUrl(item.href)
+                                    ? 'text-white'
+                                    : 'text-gray-300 hover:text-white',
+                            )}
+                        >
+                            {item.name}
+                        </Link>
+                    ))}
                 </div>
                 <div className="hidden gap-4 lg:flex lg:flex-1 lg:justify-end">
                     {auth.user ? (

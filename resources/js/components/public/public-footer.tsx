@@ -1,4 +1,6 @@
+import { Link } from '@inertiajs/react';
 import type { SVGProps } from 'react';
+import { publicNavItems } from './public-nav';
 
 function FacebookIcon(props: SVGProps<SVGSVGElement>) {
     return (
@@ -40,42 +42,23 @@ const socialLinks = [
 export function PublicFooter() {
     return (
         <footer className="bg-gray-900">
-            <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24 lg:px-8 lg:py-32">
-                <div className="mx-auto max-w-2xl text-center">
-                    <hgroup>
-                        <h2 className="text-base/7 font-semibold text-indigo-400">
-                            Wpadaj do baru
-                        </h2>
-                        <p className="mt-2 text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl">
-                            Twoje miejsce w VR czeka na Ciebie.
-                        </p>
-                    </hgroup>
-                    <p className="mx-auto mt-6 max-w-xl text-lg/8 text-pretty text-gray-400">
-                        Dołącz do naszej ekipy i zobacz, jak wygląda wspólne
-                        granie, oglądanie i rozmowy w wirtualnym barze. Wybierz
-                        Facebook lub Discord i dołącz już teraz.
-                    </p>
-                    <div className="mt-8 flex justify-center gap-x-6">
-                        <a
-                            href="https://www.facebook.com/groups/730083714780920/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            <div className="mx-auto max-w-7xl px-6 py-16 sm:py-24 lg:px-8">
+                <nav
+                    aria-label="Stopka"
+                    className="flex flex-wrap justify-center gap-x-8 gap-y-3"
+                >
+                    {publicNavItems.map((item) => (
+                        <Link
+                            key={item.name}
+                            href={item.href}
+                            className="text-sm/6 text-gray-400 hover:text-white"
                         >
-                            Dołącz na Facebooku
-                        </a>
-                        <a
-                            href="https://discord.gg/TjNjtWJx"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="rounded-md bg-indigo-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-                        >
-                            Dołącz na Discordzie
-                        </a>
-                    </div>
-                </div>
-                <div className="mt-12 border-t border-white/10 pt-8 md:flex md:items-center md:justify-between">
-                    <div className="flex gap-x-6 md:order-2">
+                            {item.name}
+                        </Link>
+                    ))}
+                </nav>
+                <div className="mt-10 border-t border-white/10 pt-8 md:flex md:items-center md:justify-between">
+                    <div className="flex justify-center gap-x-6 md:order-2 md:justify-end">
                         {socialLinks.map(({ name, href, Icon }) => (
                             <a
                                 key={name}
@@ -89,7 +72,7 @@ export function PublicFooter() {
                             </a>
                         ))}
                     </div>
-                    <p className="mt-8 text-sm/6 text-gray-400 md:order-1 md:mt-0">
+                    <p className="mt-8 text-center text-sm/6 text-gray-400 md:order-1 md:mt-0 md:text-left">
                         &copy; {new Date().getFullYear()} Bar Polska VR, All
                         rights reserved. Strona stworzona przez{' '}
                         <a

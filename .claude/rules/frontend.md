@@ -52,15 +52,21 @@ Always activate wayfinder-development skill when using routes.
 - Skeleton components for all deferred/loading states
 - use-initials hook for avatar initials (never manual string slicing)
 
-## Public Home Page (`/`)
-- Does NOT use PublicLayout. Self-composes
-  `pages/Home/{Index,HomeHeader,HomeMain,HomeFooter}.tsx` (Index = route page,
-  default export; the other three are named exports). Controller renders `Home/Index`.
-- HomeHeader reuses `publicNavItems` + `PublicMobileMenu` and adds active-state
-  highlighting via `useCurrentUrl`. HomeFooter is simple (nav links + social +
-  copyright); the Facebook/Discord CTA lives in HomeMain's "Dołącz do
-  społeczności" section, not the footer.
-- Dark-only (Index wraps children in `dark min-h-screen bg-gray-900`).
+## Public Pages (Home `/`, Games index + show)
+- ALL use the shared `layouts/public-layout.tsx` (PublicLayout): dark-only
+  `dark min-h-screen bg-gray-900` wrapper around `PublicHeader` +
+  `<main className="isolate">{children}</main>` + `PublicFooter`. `canRegister`
+  prop (default true) flows to header/mobile menu.
+- Home: `pages/Home/Index.tsx` renders `<PublicLayout><HomeMain/></PublicLayout>`.
+  `HomeMain` (named export) returns a fragment, NOT `<main>` (the layout owns the
+  single `<main>`). HomeHeader/HomeFooter no longer exist — folded into the
+  shared components below.
+- Shared chrome in `components/public/`: `public-header.tsx` (PublicHeader —
+  active-state highlight via `useCurrentUrl` + `cn`), `public-footer.tsx`
+  (PublicFooter — simple: nav links + social + copyright, no CTA),
+  `public-mobile-menu.tsx`, `public-nav.ts` (`publicNavItems` = Główna + Gry).
+- The Facebook/Discord CTA lives in HomeMain's "Dołącz do społeczności" section,
+  not the footer.
 
 ## Image Fallbacks
 - Missing storage images fall back to `public/images/placeholder.svg`

@@ -13,10 +13,12 @@ Read /tailwind-ui/README.md for available UI component patterns.
 ## Layouts
 - `app-layout.tsx` — ALL authenticated user pages
 - `admin-layout.tsx` — ALL admin panel pages
-- `PublicLayout` — dark theme wrapper for public pages (Tournament, Games)
-- Home page (`/`) does NOT use PublicLayout — it self-composes
-  `pages/Home/{Index,HomeHeader,HomeMain,HomeFooter}.tsx`. Header/footer reuse
-  `publicNavItems` + `PublicMobileMenu`. Controller renders `Home/Index`.
+- `PublicLayout` — dark theme wrapper for ALL public pages (Home, Games index
+  + show). Wraps shared `PublicHeader` + `<main>` + `PublicFooter` (components/
+  public). Header/footer reuse `publicNavItems` + `PublicMobileMenu`.
+- Home page (`/`) uses PublicLayout — `pages/Home/Index.tsx` renders
+  `<PublicLayout><HomeMain/></PublicLayout>` (HomeMain root is a fragment, not
+  `<main>`, since the layout supplies it). Controller renders `Home/Index`.
 
 ## Before Starting Any Task
 1. Check `.claude/rules/` — relevant rules load automatically
@@ -26,7 +28,7 @@ Read /tailwind-ui/README.md for available UI component patterns.
 
 ## Reference Implementations
 Before building a new admin page → read `Admin/Games/Index.tsx`
-Before building a new public page → read `Tournament.tsx`
+Before building a new public page → read `Games/Index.tsx` (uses `PublicLayout`)
 Before building a new controller → read `AdminGameController.php`
 Before building a new policy → read `GamePolicy.php`
 Before building a new action → read `Actions/Games/CreateGame.php`
@@ -73,4 +75,5 @@ Before building a queued mailable flow → read `Jobs/SendEventInvitations.php`
 - Meetings CRUD (model exists, no UI)
 - Guides CRUD (model exists, no UI)
 - Groups feature (permissions seeded, no implementation)
-- Public nav placeholder links: Spotkania, Poradniki
+- Public nav is now just Główna + Gry (Turnieje/Spotkania/Poradniki removed;
+  Tournament page + route + controller deleted)

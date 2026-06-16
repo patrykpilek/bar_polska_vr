@@ -55,7 +55,7 @@ export function HomeMain({
     bigscreenEvent04,
 }: HomeImages) {
     return (
-        <main className="isolate">
+        <>
             {/* Hero section */}
             <div className="relative isolate -z-10 overflow-hidden bg-linear-to-b from-indigo-950/10 pt-14">
                 <div
@@ -286,6 +286,6 @@ export function HomeMain({
                     </div>
                 </div>
             </div>
-        </main>
+        </>
     );
 }

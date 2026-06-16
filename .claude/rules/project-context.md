@@ -66,5 +66,6 @@ Copy is usually Polish.
 - Meetings CRUD (model exists, no create/edit/delete UI)
 - Guides CRUD (model exists, no authoring routes)
 - Groups feature (permissions seeded, no implementation)
-- Public nav has placeholder # links for Spotkania and Poradniki
+- Public nav trimmed to Główna + Gry (Turnieje/Spotkania/Poradniki removed;
+  Tournament page/route/controller deleted)
 - routes/api.php does not exist
