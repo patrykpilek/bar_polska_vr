@@ -200,3 +200,21 @@ Step 3 — Show summary
 - List of files changed
 - Test results summary
 - What was updated in .claude/ memory files
+
+
+Session complete. Do the following in order:
+
+Step 1 — Git commit
+Stage and commit all changes with a detailed commit message.
+Format:
+- First line: short summary max 72 chars (imperative: Add/Fix/Build)
+- Blank line
+- Body: bullet points of what was built and why
+- Blank line
+- Footer: files changed, tests added
+
+Step 2 — Show summary
+- Commit hash and message
+- List of files changed
+- Test results summary
+- What was updated in .claude/ memory files
