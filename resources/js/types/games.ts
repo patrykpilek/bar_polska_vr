@@ -153,6 +153,29 @@ export type DashboardUpcomingEvent = {
     response: RsvpResponse;
 };
 
+export type OverviewUpcomingEvent = {
+    id: number;
+    title: string;
+    starts_at: string;
+    game_name: string;
+    game_slug: string;
+    token: string;
+    response: RsvpResponse;
+};
+
+export type ActivityItem = {
+    id: number;
+    type: MembershipEventType;
+    type_label: string;
+    game_name: string;
+    game_slug: string;
+    created_at: string;
+};
+
+export type PendingRequestsSummary = {
+    pending_count: number;
+};
+
 export type DashboardGameCard = {
     id: number;
     name: string;

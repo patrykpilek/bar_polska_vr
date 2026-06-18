@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useFlash } from '@/hooks/use-flash';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
+import { games as dashboardGames } from '@/routes/dashboard';
 import { manage } from '@/routes/dashboard/games';
 import { create, destroy } from '@/routes/dashboard/games/events';
 import type { BreadcrumbItem, GameEventSummary } from '@/types';
@@ -44,6 +45,7 @@ export default function EventsIndex({
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Panel', href: dashboard() },
+        { title: 'Moje gry', href: dashboardGames() },
         { title: game.name, href: manage(game.slug) },
         { title: 'Wydarzenia', href: create(game.slug) },
     ];

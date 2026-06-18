@@ -12,6 +12,7 @@ import AppLayout from '@/layouts/app-layout';
 import { formatPolishLongDateTime } from '@/lib/format-date';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import { games as dashboardGames } from '@/routes/dashboard';
 import { manage } from '@/routes/dashboard/games';
 import { index } from '@/routes/dashboard/games/events';
 import type {
@@ -51,6 +52,7 @@ export default function ShowEvent({ game, event, rsvps }: Props) {
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Panel', href: dashboard() },
+        { title: 'Moje gry', href: dashboardGames() },
         { title: game.name, href: manage(game.slug) },
         { title: 'Wydarzenia', href: index(game.slug) },
         { title: event.title, href: index(game.slug) },

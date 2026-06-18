@@ -1,31 +1,33 @@
-import { Deferred, Head, Link } from '@inertiajs/react';
-import { Gamepad2 } from 'lucide-react';
-import { ModeratedGameCard } from '@/components/games/dashboard/moderated-game-card';
-import { MyGameCard } from '@/components/games/dashboard/my-game-card';
-import { Button } from '@/components/ui/button';
+import { Deferred, Head } from '@inertiajs/react';
+import { ActivityList } from '@/components/games/dashboard/activity-list';
+import { GamesShortcutCard } from '@/components/games/dashboard/games-shortcut-card';
+import { OverviewEvents } from '@/components/games/dashboard/overview-events';
+import { PendingSummaryCard } from '@/components/games/dashboard/pending-summary-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFlash } from '@/hooks/use-flash';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
-import { index as gamesIndex } from '@/routes/games';
 import type {
+    ActivityItem,
     BreadcrumbItem,
-    DashboardGameCard,
-    ModeratedGameCard as ModeratedGame,
+    OverviewUpcomingEvent,
+    PendingRequestsSummary,
 } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Panel', href: dashboard() }];
 
 interface Props {
-    memberGames?: DashboardGameCard[];
-    pendingGames?: DashboardGameCard[];
-    moderatedGames?: ModeratedGame[];
+    moderatesGames: boolean;
+    upcomingEvents?: OverviewUpcomingEvent[];
+    recentActivity?: ActivityItem[];
+    pendingSummary?: PendingRequestsSummary;
 }
 
 export default function Dashboard({
-    memberGames,
-    pendingGames,
-    moderatedGames,
+    moderatesGames,
+    upcomingEvents,
+    recentActivity,
+    pendingSummary,
 }: Props) {
     useFlash();
 
@@ -36,116 +38,116 @@ export default function Dashboard({
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 p-4 md:p-6">
                 <section className="flex flex-col gap-4">
                     <div>
-                        <h1 className="text-2xl font-semibold">Moje gry</h1>
+                        <h1 className="text-2xl font-semibold">
+                            Nadchodzące wydarzenia
+                        </h1>
                         <p className="text-sm text-muted-foreground">
-                            Społeczności, do których należysz lub czekasz na
-                            akceptację.
+                            Spotkania w społecznościach, do których należysz.
                         </p>
                     </div>
 
                     <Deferred
-                        data={['memberGames', 'pendingGames']}
-                        fallback={<CardsSkeleton />}
+                        data="upcomingEvents"
+                        fallback={<EventsSkeleton />}
                     >
-                        <MyGamesSection
-                            memberGames={memberGames ?? []}
-                            pendingGames={pendingGames ?? []}
-                        />
+                        <OverviewEvents events={upcomingEvents ?? []} />
                     </Deferred>
                 </section>
 
-                <Deferred
-                    data="moderatedGames"
-                    fallback={<CardsSkeleton count={2} />}
-                >
-                    <ModeratedSection games={moderatedGames ?? []} />
-                </Deferred>
+                {moderatesGames && (
+                    <section className="flex flex-col gap-4">
+                        <div>
+                            <h2 className="text-2xl font-semibold">
+                                Szybki dostęp
+                            </h2>
+                            <p className="text-sm text-muted-foreground">
+                                Prośby oczekujące w grach, które moderujesz.
+                            </p>
+                        </div>
+
+                        <Deferred
+                            data="pendingSummary"
+                            fallback={<RowSkeleton />}
+                        >
+                            <PendingSummaryCard
+                                pendingCount={
+                                    pendingSummary?.pending_count ?? 0
+                                }
+                            />
+                        </Deferred>
+                    </section>
+                )}
+
+                <section className="flex flex-col gap-4">
+                    <div>
+                        <h2 className="text-2xl font-semibold">
+                            Ostatnia aktywność
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                            Twoja historia w społecznościach.
+                        </p>
+                    </div>
+
+                    <Deferred
+                        data="recentActivity"
+                        fallback={<ActivitySkeleton />}
+                    >
+                        <ActivityList items={recentActivity ?? []} />
+                    </Deferred>
+                </section>
+
+                <section className="flex flex-col gap-4">
+                    <h2 className="text-2xl font-semibold">Moje gry</h2>
+                    <GamesShortcutCard />
+                </section>
             </div>
         </AppLayout>
     );
 }
 
-function MyGamesSection({
-    memberGames,
-    pendingGames,
-}: {
-    memberGames: DashboardGameCard[];
-    pendingGames: DashboardGameCard[];
-}) {
-    if (memberGames.length === 0 && pendingGames.length === 0) {
-        return <EmptyState />;
-    }
-
+function EventsSkeleton() {
     return (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {memberGames.map((game) => (
-                <MyGameCard key={game.id} game={game} variant="member" />
-            ))}
-            {pendingGames.map((game) => (
-                <MyGameCard key={game.id} game={game} variant="pending" />
-            ))}
-        </div>
-    );
-}
-
-function ModeratedSection({ games }: { games: ModeratedGame[] }) {
-    if (games.length === 0) {
-        return null;
-    }
-
-    return (
-        <section className="flex flex-col gap-4">
-            <div>
-                <h2 className="text-2xl font-semibold">Gry, które moderuję</h2>
-                <p className="text-sm text-muted-foreground">
-                    Zarządzaj treścią i społecznością swoich gier.
-                </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {games.map((game) => (
-                    <ModeratedGameCard key={game.id} game={game} />
-                ))}
-            </div>
-        </section>
-    );
-}
-
-function EmptyState() {
-    return (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-16 text-center">
-            <Gamepad2 className="size-10 text-muted-foreground" />
-            <div>
-                <p className="font-medium">
-                    Nie należysz jeszcze do żadnej społeczności
-                </p>
-                <p className="text-sm text-muted-foreground">
-                    Przeglądaj gry i dołącz do społeczności, która Cię
-                    interesuje.
-                </p>
-            </div>
-            <Button asChild>
-                <Link href={gamesIndex()}>Przeglądaj gry</Link>
-            </Button>
-        </div>
-    );
-}
-
-function CardsSkeleton({ count = 3 }: { count?: number }) {
-    return (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: count }).map((_, index) => (
+        <div className="flex flex-col gap-3">
+            {Array.from({ length: 3 }).map((_, index) => (
                 <div
                     key={index}
-                    className="flex flex-col overflow-hidden rounded-xl border"
+                    className="flex flex-col gap-3 rounded-xl border p-4"
                 >
-                    <Skeleton className="aspect-video w-full rounded-none" />
-                    <div className="flex flex-col gap-2 p-4">
-                        <Skeleton className="h-5 w-2/3" />
-                        <Skeleton className="h-4 w-1/3" />
-                        <Skeleton className="mt-1 h-8 w-32" />
+                    <Skeleton className="h-5 w-2/3" />
+                    <Skeleton className="h-4 w-1/3" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-9 w-full" />
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function ActivitySkeleton() {
+    return (
+        <div className="flex flex-col divide-y rounded-xl border">
+            {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="flex items-center gap-3 p-4">
+                    <Skeleton className="size-9 shrink-0 rounded-full" />
+                    <div className="flex flex-1 flex-col gap-2">
+                        <Skeleton className="h-4 w-2/3" />
+                        <Skeleton className="h-3 w-1/4" />
                     </div>
                 </div>
             ))}
+        </div>
+    );
+}
+
+function RowSkeleton() {
+    return (
+        <div className="flex items-center gap-4 rounded-xl border p-4">
+            <Skeleton className="size-11 shrink-0 rounded-full" />
+            <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-3 w-1/2" />
+            </div>
+            <Skeleton className="h-9 w-28" />
         </div>
     );
 }

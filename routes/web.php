@@ -44,6 +44,9 @@ Route::post('events/rsvp/{token}', [RsvpController::class, 'update'])->name('eve
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Literal index route before the {game:slug} wildcard group
+    Route::get('dashboard/games', [DashboardController::class, 'games'])->name('dashboard.games');
+
     Route::prefix('dashboard/games/{game:slug}')->name('dashboard.games.')->group(function () {
         Route::get('manage', [GameManagementController::class, 'edit'])->name('manage');
         Route::put('manage', [GameManagementController::class, 'update'])->name('manage.update');

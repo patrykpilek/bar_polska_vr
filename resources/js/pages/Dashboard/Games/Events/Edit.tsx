@@ -10,6 +10,7 @@ import {
 import { useFlash } from '@/hooks/use-flash';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
+import { games as dashboardGames } from '@/routes/dashboard';
 import { manage } from '@/routes/dashboard/games';
 import { index } from '@/routes/dashboard/games/events';
 import type { BreadcrumbItem, GameEventStatus } from '@/types';
@@ -40,6 +41,7 @@ export default function EditEvent({ game, event }: Props) {
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Panel', href: dashboard() },
+        { title: 'Moje gry', href: dashboardGames() },
         { title: game.name, href: manage(game.slug) },
         { title: 'Wydarzenia', href: index(game.slug) },
         { title: event.title, href: index(game.slug) },

@@ -13,6 +13,11 @@ Read /tailwind-ui/README.md for available UI component patterns.
 ## Layouts
 - `app-layout.tsx` — ALL authenticated user pages
 - `admin-layout.tsx` — ALL admin panel pages
+- Dashboard is two pages (both DashboardController, see .claude/rules/dashboard.md):
+  `/dashboard` = OVERVIEW (page `dashboard`: upcoming events, recent activity,
+  moderator Quick Access gated by non-deferred `moderatesGames`, games shortcut);
+  `/dashboard/games` = My Games + Moderated Games (page `Dashboard/Games/Index`,
+  the relocated old dashboard). Nav: Panel + Moje gry. Login lands on /dashboard.
 - `PublicLayout` — wrapper for ALL public pages (Home, Games index + show).
   Theme-responsive (light + dark): `min-h-screen bg-white dark:bg-gray-900`
   follows the global `<html>.dark` set by the appearance toggle (NO forced

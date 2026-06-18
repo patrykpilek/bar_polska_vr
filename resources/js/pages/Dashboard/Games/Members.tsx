@@ -10,6 +10,7 @@ import { PendingRequests } from '@/components/games/community/pending-requests';
 import { useFlash } from '@/hooks/use-flash';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
+import { games as dashboardGames } from '@/routes/dashboard';
 import { manage, members as membersRoute } from '@/routes/dashboard/games';
 import type {
     BreadcrumbItem,
@@ -34,6 +35,7 @@ export default function Members({ game, pendingMemberships, members }: Props) {
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Panel', href: dashboard() },
+        { title: 'Moje gry', href: dashboardGames() },
         { title: game.name, href: manage(game.slug) },
         { title: 'Społeczność', href: membersRoute(game.slug) },
     ];
