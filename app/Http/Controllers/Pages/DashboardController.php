@@ -39,9 +39,7 @@ class DashboardController extends Controller
         $user = $request->user();
 
         return Inertia::render('Dashboard/Games/Index', [
-            'memberGames' => Inertia::defer(fn (): array => $this->myGames($user, MembershipStatus::Approved), 'myGames'),
-            'pendingGames' => Inertia::defer(fn (): array => $this->myGames($user, MembershipStatus::Pending), 'myGames'),
-            'moderatedGames' => Inertia::defer(fn (): array => $this->moderatedGames($user), 'moderated'),
+            'games' => Inertia::defer(fn (): array => $this->userGames($user), 'games'),
         ]);
     }
 
@@ -139,38 +137,67 @@ class DashboardController extends Controller
     }
 
     /**
-     * Get the user's community games for the given membership status.
+     * Get every approved game the user has a relationship with (moderator,
+     * member, or pending), deduplicated and ordered by role then name.
      *
      * @return list<array<string, mixed>>
      */
-    private function myGames(User $user, MembershipStatus $status): array
+    private function userGames(User $user): array
     {
-        $isMember = $status === MembershipStatus::Approved;
+        $rolePriority = ['moderator' => 0, 'member' => 1, 'pending' => 2];
 
         return Game::query()
-            ->whereHas('memberships', fn (Builder $query) => $query
-                ->where('user_id', $user->id)
-                ->where('status', $status))
-            ->with('media')
-            ->withCount('members')
-            ->when($isMember, fn (Builder $query) => $query->with([
+            ->approved()
+            ->where(fn (Builder $query) => $query
+                ->where('created_by', $user->id)
+                ->orWhereHas('memberships', fn (Builder $memberships) => $memberships
+                    ->where('user_id', $user->id)))
+            ->with([
+                'media',
+                'memberships' => fn ($memberships) => $memberships->where('user_id', $user->id),
                 'events' => fn ($events) => $events
                     ->published()
                     ->upcoming()
                     ->with(['rsvps' => fn ($rsvps) => $rsvps->where('user_id', $user->id)]),
-            ]))
+            ])
+            ->withCount([
+                'members',
+                'memberships as pending_count' => fn (Builder $query) => $query->pending(),
+            ])
             ->orderBy('name')
             ->get()
-            ->map(fn (Game $game): array => [
-                'id' => $game->id,
-                'name' => $game->name,
-                'slug' => $game->slug,
-                'cover_thumb_url' => $game->cover_thumb_url,
-                'short_description' => $game->short_description,
-                'members_count' => $game->members_count,
-                'upcoming_events' => $isMember ? $this->upcomingEventsData($game) : [],
-            ])
+            ->map(function (Game $game) use ($user): array {
+                $role = $this->roleForGame($game, $user);
+
+                return [
+                    'id' => $game->id,
+                    'name' => $game->name,
+                    'slug' => $game->slug,
+                    'cover_thumb_url' => $game->cover_thumb_url,
+                    'short_description' => $game->short_description,
+                    'members_count' => $game->members_count,
+                    'role' => $role,
+                    'pending_count' => $game->pending_count,
+                    'upcoming_events' => $role === 'pending' ? [] : $this->upcomingEventsData($game),
+                ];
+            })
+            ->sortBy(fn (array $game): int => $rolePriority[$game['role']])
+            ->values()
             ->all();
+    }
+
+    /**
+     * Resolve the user's role for the given game (moderator wins over member).
+     */
+    private function roleForGame(Game $game, User $user): string
+    {
+        if ($game->created_by === $user->id) {
+            return 'moderator';
+        }
+
+        $membership = $game->memberships->first();
+
+        return $membership?->status === MembershipStatus::Approved ? 'member' : 'pending';
     }
 
     /**
@@ -198,34 +225,6 @@ class DashboardController extends Controller
             })
             ->filter()
             ->values()
-            ->all();
-    }
-
-    /**
-     * Get the approved games the user moderates, with member and pending counts.
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function moderatedGames(User $user): array
-    {
-        return Game::query()
-            ->where('created_by', $user->id)
-            ->approved()
-            ->with('media')
-            ->withCount([
-                'members',
-                'memberships as pending_count' => fn (Builder $query) => $query->pending(),
-            ])
-            ->orderByDesc('created_at')
-            ->get()
-            ->map(fn (Game $game): array => [
-                'id' => $game->id,
-                'name' => $game->name,
-                'slug' => $game->slug,
-                'cover_thumb_url' => $game->cover_thumb_url,
-                'members_count' => $game->members_count,
-                'pending_count' => $game->pending_count,
-            ])
             ->all();
     }
 }

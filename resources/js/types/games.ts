@@ -176,23 +176,18 @@ export type PendingRequestsSummary = {
     pending_count: number;
 };
 
-export type DashboardGameCard = {
+export type UserGameRole = 'moderator' | 'member' | 'pending';
+
+export type UserGameCard = {
     id: number;
     name: string;
     slug: string;
     cover_thumb_url: string | null;
     short_description: string | null;
     members_count: number;
-    upcoming_events?: DashboardUpcomingEvent[];
-};
-
-export type ModeratedGameCard = {
-    id: number;
-    name: string;
-    slug: string;
-    cover_thumb_url: string | null;
-    members_count: number;
+    role: UserGameRole;
     pending_count: number;
+    upcoming_events?: DashboardUpcomingEvent[];
 };
 
 export type Game = {

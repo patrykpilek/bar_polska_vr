@@ -35,19 +35,26 @@ Plus a static GamesShortcutCard → dashboardGames().
 Components: components/games/dashboard/{overview-events,activity-list,
 pending-summary-card,games-shortcut-card}.tsx.
 
-## Games page (/dashboard/games) — moved content
-1. My Games (all users):
-   - memberGames: DashboardGameCard[] (status=approved). Group `myGames`.
-     Member cards include upcoming_events[] (published+upcoming events the user
-     was invited to) with their RSVP token + response → inline RsvpButtons.
-     Eager-loaded in DashboardController to avoid N+1. See events.md.
-   - pendingGames: DashboardGameCard[] (status=pending). Group `myGames`.
-   - Components: components/games/dashboard/{my-game-card,game-cover}*
-2. Moderated Games (only if user moderates at least one game):
-   - moderatedGames: ModeratedGameCard[]. Group `moderated`.
-   - Shows pending membership count as badge
-   - Card links to manage, members, and events (dashboard.games.events.index)
-Always pair deferred props with skeleton components.
+## Games page (/dashboard/games) — unified list
+- Single deferred prop `games: UserGameCard[]` (group `games`), built by
+  DashboardController::userGames(). ONE deduplicated grid of every APPROVED game
+  the user relates to: created (moderator), approved member, or pending request.
+  One query (approved + created_by OR whereHas memberships), eager-loads
+  media/user-membership/events+rsvps + withCount members & pending_count — no
+  N+1. Ordered by role priority (moderator>member>pending) then name.
+- Per-game `role` resolved server-side: created_by===user → moderator (wins even
+  when an approved membership row also exists, so no duplication); else approved
+  membership → member; else → pending.
+- Card components/games/dashboard/user-game-card.tsx adapts on `role`:
+  - moderator: Moderator badge (+ `{n} oczekujących` when pending_count>0),
+    inline upcoming-event RSVP, actions Zarządzaj grą/Prośby o dołączenie/
+    Wydarzenia (manage, members, events).
+  - member: Członek badge, inline upcoming-event RSVP, Zobacz społeczność (show).
+  - pending: Oczekuje na akceptację badge, short_description, Anuluj prośbę
+    (router.delete GameMembershipController@destroy).
+- upcoming_events[] (published+upcoming events the user was invited to, RSVP
+  token+response → RsvpButtons) included for moderator+member, [] for pending.
+- Reuses game-cover.tsx. Always pair deferred props with skeleton components.
 
 ## Sub-pages (auth + verified)
 - dashboard/games/{slug}/manage → GameManagementController
@@ -61,8 +68,8 @@ Always pair deferred props with skeleton components.
   Page: Dashboard/Games/Members
 
 ## TypeScript Types
-- DashboardGameCard — member/pending game card data
-- ModeratedGameCard — moderated game management card data
+- UserGameCard — unified card data (role + members_count + pending_count +
+  upcoming_events); UserGameRole = 'moderator'|'member'|'pending'
 - PendingMembership — pending request with user details
 - GameMemberDetail — approved member with joined_at
 - OverviewUpcomingEvent — overview event card (event + game name/slug + rsvp)
@@ -72,5 +79,5 @@ Always pair deferred props with skeleton components.
 ## Tests
 - Dashboard/DashboardPageTest.php — overview (moderatesGames, upcomingEvents,
   recentActivity, pendingSummary)
-- Dashboard/DashboardGamesPageTest.php — /dashboard/games (memberGames,
-  pendingGames, moderatedGames)
+- Dashboard/DashboardGamesPageTest.php — /dashboard/games (unified `games` prop:
+  role resolution, dedup, role ordering, member upcoming_events, exclusions)
