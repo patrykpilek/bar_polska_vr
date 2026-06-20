@@ -30,7 +30,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('games/{game:slug}/edit', [GameController::class, 'edit'])->name('games.edit');
     Route::put('games/{game:slug}', [GameController::class, 'update'])->name('games.update');
     Route::delete('games/{game:slug}', [GameController::class, 'destroy'])->name('games.destroy');
-    Route::post('games/{game:slug}/interest', [GameController::class, 'toggleInterest'])->name('games.interest');
     Route::post('games/{game:slug}/membership', [GameMembershipController::class, 'store'])->name('games.membership.store');
     Route::delete('games/{game:slug}/membership', [GameMembershipController::class, 'destroy'])->name('games.membership.destroy');
 });

@@ -25,6 +25,7 @@ it('lists games for an admin', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Games/Index')
             ->has('games.data', 3)
+            ->has('games.data.0.members_count')
         );
 });
 

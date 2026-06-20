@@ -63,7 +63,7 @@ const columnLabels: Record<string, string> = {
     cover: 'Cover',
     name: 'Name',
     status: 'Status',
-    interested_users_count: 'Interested',
+    members_count: 'Members',
     creator: 'Created By',
     created_at: 'Created',
     deleted_at: 'Deleted',

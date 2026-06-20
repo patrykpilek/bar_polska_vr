@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Actions\Games\CreateGame;
-use App\Actions\Games\ToggleGameInterest;
 use App\Enums\GameStatus;
 use App\Enums\MembershipStatus;
 use App\Http\Controllers\Controller;
@@ -209,18 +208,6 @@ class GameController extends Controller
 
         return redirect()->route('games.index')
             ->with('success', 'Your game suggestion has been removed.');
-    }
-
-    /**
-     * Toggle the authenticated user's interest in a game.
-     */
-    public function toggleInterest(Request $request, Game $game, ToggleGameInterest $toggleGameInterest): RedirectResponse
-    {
-        abort_unless($game->status === GameStatus::Approved, 404);
-
-        $toggleGameInterest($game, $request->user());
-
-        return back();
     }
 
     /**

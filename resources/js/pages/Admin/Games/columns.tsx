@@ -147,11 +147,11 @@ export function getColumns({
             cell: ({ row }) => <GameStatusBadge status={row.original.status} />,
         },
         {
-            accessorKey: 'interested_users_count',
+            accessorKey: 'members_count',
             header: () => (
                 <SortableHeader
-                    title="Interested"
-                    column="interested_users_count"
+                    title="Members"
+                    column="members_count"
                     currentSort={sort}
                     currentDirection={direction}
                     search={search}
@@ -163,7 +163,7 @@ export function getColumns({
             ),
             cell: ({ row }) => (
                 <span className="tabular-nums">
-                    {row.original.interested_users_count ?? 0}
+                    {row.original.members_count ?? 0}
                 </span>
             ),
         },

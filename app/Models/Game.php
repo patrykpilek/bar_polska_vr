@@ -66,16 +66,6 @@ class Game extends Model implements HasMedia
     }
 
     /**
-     * Get the users who marked themselves as interested in the game.
-     *
-     * @return BelongsToMany<User, $this>
-     */
-    public function interestedUsers(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class)->withTimestamps();
-    }
-
-    /**
      * Get the membership records for the game.
      *
      * @return HasMany<GameMembership, $this>

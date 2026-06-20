@@ -2,8 +2,6 @@
 
 use App\Enums\GameStatus;
 use App\Models\Game;
-use App\Models\User;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
 
 it('auto-generates a slug from the name', function () {
@@ -58,24 +56,6 @@ it('extracts youtube ids and returns null cover urls without media', function ()
         ->and($game->cover_url)->toBeNull()
         ->and($game->cover_thumb_url)->toBeNull();
 });
-
-it('enforces one interest per user per game', function () {
-    $game = Game::factory()->create();
-    $user = User::factory()->create();
-
-    $game->interestedUsers()->syncWithoutDetaching([$user->id]);
-    $game->interestedUsers()->syncWithoutDetaching([$user->id]);
-
-    expect($game->interestedUsers()->count())->toBe(1);
-});
-
-it('rejects duplicate interest at the database level', function () {
-    $game = Game::factory()->create();
-    $user = User::factory()->create();
-
-    $game->interestedUsers()->attach($user->id);
-    $game->interestedUsers()->attach($user->id);
-})->throws(QueryException::class);
 
 it('stores a cover image and generates a thumbnail conversion', function () {
     Storage::fake('public');

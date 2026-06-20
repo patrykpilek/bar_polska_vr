@@ -46,7 +46,7 @@ class AdminGameController extends Controller
             'id',
             'name',
             'status',
-            'interested_users_count',
+            'members_count',
             'created_at',
             'updated_at',
             'deleted_at',
@@ -58,7 +58,7 @@ class AdminGameController extends Controller
 
         $games = ($trashed ? Game::onlyTrashed() : Game::query())
             ->with(['media', 'creator:id,name'])
-            ->withCount('interestedUsers')
+            ->withCount('members')
             ->when(
                 $search,
                 fn ($query) => $query->where('name', 'like', "%{$search}%")
@@ -110,7 +110,7 @@ class AdminGameController extends Controller
     public function edit(Game $game): Response
     {
         $game->load(['media', 'creator:id,name', 'approver:id,name']);
-        $game->loadCount('interestedUsers');
+        $game->loadCount('members');
 
         return Inertia::render('Admin/Games/Edit', [
             'game' => $game,

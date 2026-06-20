@@ -203,9 +203,7 @@ export type Game = {
     video_ids: string[];
     video_links: string[] | null;
     status: GameStatus;
-    interested_users_count?: number;
     members_count?: number;
-    is_interested?: boolean;
     creator?: GameUserSummary | null;
     approver?: GameUserSummary | null;
     approved_at: string | null;
