@@ -101,7 +101,10 @@ Before building a queued mailable flow → read `Jobs/SendEventInvitations.php`
   feed (events-tab.tsx); see .claude/rules/games-module.md.
 
 ## What's Not Built Yet
-- Meetings CRUD (model exists, no UI)
+- Meetings: REMOVED. game_meetings table + GameMeeting model dropped (dead
+  duplicate of game_events); "Spotkania" surfaces are GameEvents.
+- Game "interest" (game_user pivot): REMOVED. Superseded by game_memberships;
+  admin games table shows a Members count instead.
 - Guides CRUD (model exists, no UI)
 - Groups feature (permissions seeded, no implementation)
 - Public nav is now just Główna + Gry (Turnieje/Spotkania/Poradniki removed;

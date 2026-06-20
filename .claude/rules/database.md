@@ -14,10 +14,8 @@ paths:
   created_by NOT nullable (restrictOnDelete) — every game has a creator
   category nullable string (GameCategory enum cast); legacy rows may be null
   Index: [status, created_at]
-- game_user: interest pivot, unique [user_id, game_id]
 - game_memberships: unique [game_id, user_id], index [game_id, status]
   Columns: status default pending, requested_at, approved_at, approved_by
-- game_meetings: index [game_id, starts_at]
 - game_guides: unique [game_id, slug], index [game_id, published_at]
 - game_events: soft deletes, status default draft, game_id (cascade) +
   created_by (restrict) FKs. Index [game_id, starts_at], [status, starts_at]
@@ -46,4 +44,4 @@ paths:
 DatabaseSeeder order:
 1. RolesAndPermissionsSeeder (roles: admin/moderator/user + permissions)
 2. 100 users + admin (admin@barpolskavr.com)
-3. Games + meetings + guides factories
+3. Games + guides factories

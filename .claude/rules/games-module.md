@@ -59,7 +59,6 @@ Single delete: destroyMedia with model ownership check
 ## Key Routes (auth + verified)
 - GET/POST games/suggest — suggest new game (CreateGame action)
 - GET/PUT/DELETE games/{slug}/edit — owner edits pending suggestion
-- POST games/{slug}/interest — ToggleGameInterest (approved only)
 - POST/DELETE games/{slug}/membership — GameMembershipController
 
 ## Route Collision Prevention
@@ -116,12 +115,12 @@ games/suggest declared BEFORE {game:slug} wildcard in web.php
   cinema badge + RelativeDate(created_at) + formatPolishLongDateTime(starts_at).
   Deferred prop is `events` (NOT meetings); DTO id/title/description/starts_at/
   created_at/author{id,name}. Type GameEventFeedItem in types/games.ts.
-  Test: GameEventShowTest. (GameMeeting model/feed is no longer surfaced here.)
+  Test: GameEventShowTest. (GameMeeting model/table were dropped — events only.)
 - Galeria: image-gallery.tsx = image-only grid, 2 per row (aspect-10/7),
   reusing its own Dialog lightbox (thumb in grid, web url enlarged).
 - Członkowie (members-tab.tsx): AvatarGroup (max 5 + overflow) + {count} członków,
   then horizontal role cards (Moderator/Członek via member.is_moderator).
-- meeting-card.tsx is now UNUSED (superseded by the feed) — left in place.
+- meeting-card.tsx + GameMeeting type were deleted (superseded by the feed).
 - Skeletons: games/community/community-skeleton, plus per-tab skeletons
 
 ## Enums

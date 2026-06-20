@@ -63,7 +63,9 @@ Copy is usually Polish.
 - Strong password rules only in production (AppServiceProvider::configureDefaults)
 
 ## What's NOT Built Yet
-- Meetings CRUD (model exists, no create/edit/delete UI)
+- Meetings: REMOVED (game_meetings table + GameMeeting model dropped, dead
+  duplicate of game_events). Game "interest" (game_user) also REMOVED;
+  admin games table shows a Members count instead.
 - Guides CRUD (model exists, no authoring routes)
 - Groups feature (permissions seeded, no implementation)
 - Public nav trimmed to Główna + Gry (Turnieje/Spotkania/Poradniki removed;
