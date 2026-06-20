@@ -78,6 +78,27 @@ it('removes an approved member and logs the event', function () {
         ->exists())->toBeTrue();
 });
 
+it('does not let an admin remove the game creator', function () {
+    $creator = User::factory()->create();
+    $game = Game::factory()->approved()->create(['created_by' => $creator->id]);
+    $membership = GameMembership::factory()->for($game)->approved()->create([
+        'user_id' => $creator->id,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->delete(route('admin.games.memberships.remove', [$game, $membership]))
+        ->assertRedirect()
+        ->assertSessionHas('error', 'Nie można usunąć założyciela grupy.');
+
+    expect(GameMembership::find($membership->id))->not->toBeNull();
+
+    expect(GameMembershipEvent::query()
+        ->where('game_id', $game->id)
+        ->where('user_id', $creator->id)
+        ->where('type', MembershipEventType::Removed)
+        ->exists())->toBeFalse();
+});
+
 it('returns 404 when the membership belongs to a different game', function () {
     $game = Game::factory()->approved()->create();
     $otherGame = Game::factory()->approved()->create();

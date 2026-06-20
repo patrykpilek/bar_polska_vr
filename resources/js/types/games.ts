@@ -81,6 +81,7 @@ export type PendingMembership = {
 export type GameMemberDetail = {
     id: number;
     user: GameMemberUser;
+    is_creator: boolean;
     joined_at: string | null;
     events: MembershipEvent[];
 };

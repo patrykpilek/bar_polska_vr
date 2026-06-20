@@ -66,12 +66,18 @@ pending-summary-card,games-shortcut-card}.tsx.
   Approve/reject/remove membership requests
   Guard: game owner OR manageMemberships policy
   Page: Dashboard/Games/Members
+  Creator is NOT removable: members DTO marks the creator row (is_creator =
+  user_id === created_by, set in PresentsGameCommunity::membersData); frontend
+  hides "Usuń" and shows a "Założyciel" badge instead; remove() in BOTH
+  GameMembershipManagementController + Admin\AdminGameMembershipController
+  rejects with back()->with('error','Nie można usunąć założyciela grupy.').
+  (approve/reject never hit the creator — their row is always Approved.)
 
 ## TypeScript Types
 - UserGameCard — unified card data (role + members_count + pending_count +
   upcoming_events); UserGameRole = 'moderator'|'member'|'pending'
 - PendingMembership — pending request with user details
-- GameMemberDetail — approved member with joined_at
+- GameMemberDetail — approved member with joined_at + is_creator flag
 - OverviewUpcomingEvent — overview event card (event + game name/slug + rsvp)
 - ActivityItem — membership-event activity row (type + type_label + game + date)
 - PendingRequestsSummary — { pending_count } for the Quick Access card

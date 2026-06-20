@@ -55,6 +55,7 @@ trait PresentsGameCommunity
                     'name' => $membership->user->name,
                     'email' => $membership->user->email,
                 ],
+                'is_creator' => $membership->user_id === $game->created_by,
                 'joined_at' => $membership->approved_at,
                 'events' => $events->get($membership->user_id, collect())
                     ->map(fn ($event): array => [

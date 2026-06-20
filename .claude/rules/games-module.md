@@ -29,6 +29,10 @@ Non-approved games 404 unless owner or permitted user.
 2. Game moderator (creator or games.update permission) approves/rejects
 3. Every transition logged to game_membership_events (append-only)
 4. use-membership hook: guest | none | pending | member states
+5. On APPROVAL, ApproveGameMembership dispatches SendMemberEventInvitations to
+   backfill rsvps + email the new member the game's already-published upcoming
+   events (see .claude/rules/events.md). Approve path is shared by dashboard +
+   admin controllers, so one action covers both.
 
 ## Creator Is A Member (the moderator)
 - When a game becomes approved the creator gets an approved game_memberships

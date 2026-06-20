@@ -4,6 +4,7 @@ namespace App\Actions\Games;
 
 use App\Enums\MembershipEventType;
 use App\Enums\MembershipStatus;
+use App\Jobs\SendMemberEventInvitations;
 use App\Models\GameMembership;
 use App\Models\User;
 
@@ -23,6 +24,8 @@ class ApproveGameMembership
         ]);
 
         ($this->recordEvent)($membership->game, $membership->user, MembershipEventType::Approved, $approver);
+
+        SendMemberEventInvitations::dispatch($membership->game, $membership->user);
 
         return $membership;
     }

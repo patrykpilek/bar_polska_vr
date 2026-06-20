@@ -51,6 +51,10 @@ class AdminGameMembershipController extends Controller
 
         abort_unless($membership->game_id === $game->id, 404);
 
+        if ($membership->user_id === $game->created_by) {
+            return back()->with('error', 'Nie można usunąć założyciela grupy.');
+        }
+
         $removeGameMember($membership, $request->user());
 
         return back()->with('success', 'Usunięto członka z grupy.');

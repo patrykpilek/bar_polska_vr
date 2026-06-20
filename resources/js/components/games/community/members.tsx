@@ -12,6 +12,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -82,15 +83,23 @@ export function Members({
                                                 value={member.joined_at}
                                             />
                                         </span>
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            className="text-destructive hover:text-destructive"
-                                            onClick={() => setRemoving(member)}
-                                        >
-                                            <Trash2 className="mr-1 h-4 w-4" />
-                                            Usuń
-                                        </Button>
+                                        {member.is_creator ? (
+                                            <Badge variant="secondary">
+                                                Założyciel
+                                            </Badge>
+                                        ) : (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                className="text-destructive hover:text-destructive"
+                                                onClick={() =>
+                                                    setRemoving(member)
+                                                }
+                                            >
+                                                <Trash2 className="mr-1 h-4 w-4" />
+                                                Usuń
+                                            </Button>
+                                        )}
                                     </div>
                                 </div>
 
