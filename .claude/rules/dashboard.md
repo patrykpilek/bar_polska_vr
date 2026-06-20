@@ -36,6 +36,9 @@ Components: components/games/dashboard/{overview-events,activity-list,
 pending-summary-card,games-shortcut-card}.tsx.
 
 ## Games page (/dashboard/games) — unified list
+- Header row carries a "Zaproponuj grę" CTA (outline Button + Plus icon →
+  Wayfinder `suggest()`), right-aligned desktop / full-width mobile. ONLY entry
+  point to /games/suggest (NOT on the overview page).
 - Single deferred prop `games: UserGameCard[]` (group `games`), built by
   DashboardController::userGames(). ONE deduplicated grid of every APPROVED game
   the user relates to: created (moderator), approved member, or pending request.

@@ -65,6 +65,14 @@ Single delete: destroyMedia with model ownership check
 ## Route Collision Prevention
 games/suggest declared BEFORE {game:slug} wildcard in web.php
 
+## Suggest Game Page (Games/Suggest.tsx)
+- Auth+verified page; uses `AppLayout` (same chrome as /dashboard), NOT the old
+  SiteShell (SiteShell is now unused — only ex-consumer). Breadcrumbs Panel ›
+  Zaproponuj grę; explicit `<Head title="Zaproponuj grę" />` (AppLayout adds none).
+- All copy Polish. useForm + store() action, forceFormData; cover/gallery via
+  MediaUploader; YouTube links one-per-line → video_links[].
+- Reached via "Zaproponuj grę" CTA in the /dashboard/games header (see dashboard.md).
+
 ## Public Game Index Page (Games/Index.tsx)
 - Two-section layout inside the decorative skewed hero:
   Section 1 = first 3 games as single-column "image left / content right" cards

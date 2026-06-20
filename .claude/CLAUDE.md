@@ -11,7 +11,9 @@ Read /tailwind-ui/README.md for available UI component patterns.
 - Admin panel copy: **English**
 
 ## Layouts
-- `app-layout.tsx` — ALL authenticated user pages
+- `app-layout.tsx` — ALL authenticated user pages. Its `app-header.tsx` logo
+  links to `home()` (`/`), not the dashboard. Public-style page like
+  Games/Suggest (auth+verified) also uses this layout — SiteShell is retired.
 - `admin-layout.tsx` — ALL admin panel pages
 - Dashboard is two pages (both DashboardController, see .claude/rules/dashboard.md):
   `/dashboard` = OVERVIEW (page `dashboard`: upcoming events, recent activity,

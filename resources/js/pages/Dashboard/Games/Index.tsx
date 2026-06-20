@@ -1,5 +1,6 @@
 import { Deferred, Head, Link } from '@inertiajs/react';
-import { Gamepad2 } from 'lucide-react';
+import { Gamepad2, Plus } from 'lucide-react';
+import { suggest } from '@/actions/App/Http/Controllers/Pages/GameController';
 import { UserGameCard } from '@/components/games/dashboard/user-game-card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,12 +28,25 @@ export default function DashboardGames({ games }: Props) {
             <Head title="Moje gry" />
 
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
-                <div>
-                    <h1 className="text-2xl font-semibold">Moje gry</h1>
-                    <p className="text-sm text-muted-foreground">
-                        Społeczności, do których należysz, czekasz na akceptację
-                        lub które moderujesz.
-                    </p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <h1 className="text-2xl font-semibold">Moje gry</h1>
+                        <p className="text-sm text-muted-foreground">
+                            Społeczności, do których należysz, czekasz na
+                            akceptację lub które moderujesz.
+                        </p>
+                    </div>
+                    <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="w-full sm:w-auto"
+                    >
+                        <Link href={suggest()}>
+                            <Plus className="size-4" />
+                            Zaproponuj grę
+                        </Link>
+                    </Button>
                 </div>
 
                 <Deferred data="games" fallback={<CardsSkeleton />}>
