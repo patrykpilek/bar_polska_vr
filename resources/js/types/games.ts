@@ -86,16 +86,6 @@ export type GameMemberDetail = {
     events: MembershipEvent[];
 };
 
-export type GameMeeting = {
-    id: number;
-    title: string;
-    description: string | null;
-    starts_at: string;
-    location: string | null;
-    url: string | null;
-    capacity: number | null;
-};
-
 export type GameEventFeedItem = {
     id: number;
     title: string;
